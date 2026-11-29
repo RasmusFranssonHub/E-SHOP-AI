@@ -1,0 +1,194 @@
+# AGENTS.md
+
+# SOLÉ Studio – AI Agent Instructions
+
+## 1. Project Overview
+
+SOLÉ Studio is an e-commerce website for scented candles.
+
+The website allows customers to:
+- Browse products.
+- Filter products by category.
+- View individual product details.
+- Add products to a shopping cart.
+- Register and log in.
+- Place orders.
+- View and update their customer profile.
+- View their order history.
+
+The project is built as part of a group assignment. Follow the requirements in `docs/PRD.md` and the database structure in `docs/ER.md`.
+
+## 2. Technology Stack
+
+Use the following technologies:
+
+- Next.js 16.4.6
+- TypeScript
+- React
+- Next.js App Router
+- Supabase for authentication and PostgreSQL database hosting
+- postgres.js for database queries
+- CSS Modules or the styling approach already established in the project
+
+Do not introduce additional frameworks or libraries without asking first.
+
+## 3. General Coding Rules
+
+- Use TypeScript throughout the project.
+- Prefer Server Components by default.
+- Use Client Components only when browser-side interactivity is needed.
+- Keep components small and reusable.
+- Use clear and descriptive names.
+- Avoid unnecessary code duplication.
+- Keep database logic separate from UI components.
+- Handle errors properly and provide useful feedback to users.
+- Keep the code readable and easy for other group members to understand.
+- Do not make unrelated changes when working on a specific task.
+- Do not overwrite another group member's work.
+
+## 4. Project Structure
+
+Follow the existing project structure.
+
+Use these conventions where applicable:
+
+- `app/` – Pages, layouts and route handlers.
+- `components/` – Reusable UI components.
+- `lib/` – Database connections, adapters and shared business logic.
+- `public/` – Static assets and product images.
+- `docs/` – Project documentation, tickets and design material.
+- `db/setup.sql` – Database setup and SQL definitions.
+
+Each group member is responsible for their own adapter file under `lib/`.
+
+Do not move or rename files without a good reason.
+
+## 5. Database Rules
+
+- Use PostgreSQL through Supabase.
+- Use `postgres.js` for database queries.
+- Read the database connection string from the `DATABASE_URL` environment variable.
+- Never expose database credentials in client-side code.
+- Follow the database structure defined in `docs/ER.md`.
+- Do not create additional database tables without discussing the change with the group.
+- Use parameterized SQL queries.
+- Keep database operations inside the appropriate adapter or server-side module.
+
+The application database contains these tables:
+
+- `categories`
+- `products`
+- `profiles`
+- `orders`
+- `order_items`
+
+Supabase Auth manages authentication users through its built-in `auth.users` table.
+
+## 6. Authentication and Security
+
+- Use Supabase Auth for registration, login and logout.
+- Users must be authenticated before placing an order.
+- Users must only be able to access their own profile and orders.
+- Always verify the authenticated user's identity on the server before performing protected operations.
+- Never trust a user ID supplied by the browser without verifying it.
+- Never trust prices, totals or stock values supplied by the client.
+- Fetch current product prices and stock from the database when creating an order.
+- Validate all user input on the server.
+- Never commit `.env` files, passwords, API keys or database credentials to Git.
+
+Important: Database queries made through a privileged database connection must include server-side ownership checks. Do not assume that Supabase Row Level Security automatically protects queries made through a privileged `postgres.js` connection.
+
+## 7. Shopping Cart and Orders
+
+- Store the shopping cart in `localStorage`.
+- The cart must survive page reloads.
+- Customers must be able to add, remove and update product quantities.
+- Validate product availability and current prices on the server when an order is placed.
+- Do not allow orders with zero or negative quantities.
+- Save product names and unit prices as snapshots in `order_items`.
+- Save the delivery address and postal code in the order.
+- New orders must have the status `pending`.
+- Clear the shopping cart only after the order has been successfully created.
+- Handle order creation and stock updates safely using database transactions where appropriate.
+
+There is no real payment integration in this project.
+
+## 8. Design Guidelines
+
+Follow the SOLÉ Studio visual identity.
+
+Brand:
+- Name: SOLÉ Studio
+- Slogan: "A little warmth, every day."
+
+Color palette:
+- Warm Cream: `#F7F3EB`
+- Sand: `#E7D8C5`
+- Terracotta: `#B87955`
+- Dark Brown: `#49382F`
+- White: `#FFFFFF`
+
+Typography:
+- Playfair Display for headings.
+- Inter for body text.
+
+Design principles:
+- Minimalist Scandinavian design.
+- Warm, elegant and calm appearance.
+- Consistent spacing and reusable components.
+- Responsive layouts for desktop and mobile.
+- Accessible color contrast and readable typography.
+
+Use the Figma design in `docs/design/` as the visual reference.
+
+## 9. Testing and Quality
+
+Before considering a task complete:
+
+- Test the functionality manually in the browser.
+- Add or update integration tests when relevant.
+- Check loading, success and error states.
+- Check that the feature works on mobile and desktop.
+- Run `npm run build`.
+- Fix TypeScript errors and build errors before finishing.
+
+Do not claim that something has been tested unless it has actually been tested.
+
+## 10. Working with Tickets
+
+- Follow the task descriptions in `docs/tickets/`.
+- Work only on the requested ticket unless asked otherwise.
+- Respect the responsibilities assigned to each group member.
+- Do not silently change shared database structures or interfaces.
+- If a ticket conflicts with the PRD or ER diagram, explain the conflict before making changes.
+- Keep documentation updated when functionality or architecture changes.
+
+## 11. Git and Collaboration
+
+- Use clear and descriptive commit messages.
+- Do not commit unfinished or unrelated changes.
+- Do not overwrite another person's work.
+- Keep changes focused and easy to review.
+- Do not commit secrets or environment files.
+
+## 12. Important Instructions for the AI Agent
+
+Before making changes:
+
+1. Read this file.
+2. Read the relevant ticket.
+3. Check the existing project structure and code.
+4. Check `docs/PRD.md` and `docs/ER.md` when relevant.
+5. Explain the planned changes if the task is large or affects shared functionality.
+
+When finishing a task:
+
+1. Summarize what was changed.
+2. List the files that were created or modified.
+3. Explain how the changes can be tested.
+4. Mention any tests or build commands that were actually run.
+5. Mention anything that still needs attention.
+
+If requirements are unclear, ask before making major assumptions.
+
+**The goal is to build a working, secure and maintainable e-commerce application while keeping the code understandable for all three group members.**

@@ -181,3 +181,79 @@
    - [ ] Godkänd production build.
    - [ ] Deployment till Vercel.
 
+
+
+** Sammanfattning av grillningen
+
+Vi har tillsammans fattat följande beslut:
+Område	Beslut
+Butik	Generell e-shop
+Produkter	En bild och kort beskrivning
+Varukorg	localStorage
+Checkout	Enkel checkout
+Betalning	Ingen integration
+Användare	Supabase Auth
+Profil	Egen profiles-tabell
+Säkerhet	Supabase RLS
+Design	Minimalistisk, varm och stilren
+Startsida	Välkomstsektion och utvalda produkter
+Filtrering	Endast kategorier
+Databas	Fem tabeller
+Testning	Manuella tester och integrationstester
+Teknik	Next.js App Router och TypeScript
+Grupp	Tre personer med egna ansvarsområden
+
+
+## Figma Design – SOLÉ Studio
+
+The design will be created in Figma based on the agreed SOLÉ Studio visual identity.
+
+### Brand Identity
+- [ ] Create the SOLÉ Studio brand identity.
+- [ ] Create a simple SOLÉ Studio logo.
+- [ ] Set up the color palette:
+  - [ ] Warm Cream: `#F7F3EB`
+  - [ ] Sand: `#E7D8C5`
+  - [ ] Terracotta: `#B87955`
+  - [ ] Dark Brown: `#49382F`
+  - [ ] White: `#FFFFFF`
+- [ ] Choose typography:
+  - [ ] Playfair Display for headings.
+  - [ ] Inter for body text.
+- [ ] Create button styles and input field styles.
+
+### Reusable Components
+- [ ] Design the navigation header.
+- [ ] Design the footer.
+- [ ] Design reusable product cards.
+- [ ] Design primary and secondary buttons.
+- [ ] Design form fields.
+- [ ] Design category filters.
+
+### Desktop Pages
+- [ ] Homepage
+- [ ] Product Catalog
+- [ ] Product Details
+- [ ] Shopping Cart
+- [ ] Checkout
+- [ ] Login
+- [ ] Register
+- [ ] Customer Profile
+- [ ] Order History
+
+### Mobile Design
+- [ ] Create a responsive homepage.
+- [ ] Create a responsive product catalog.
+- [ ] Create a responsive product detail page.
+- [ ] Create a responsive shopping cart.
+- [ ] Create a responsive checkout page.
+- [ ] Create responsive authentication and profile pages.
+
+### Final Review
+- [ ] Check visual consistency across all pages.
+- [ ] Check navigation between pages.
+- [ ] Check typography, spacing and colors.
+- [ ] Review the design with all group members.
+- [ ] Make final small adjustments.
+- [ ] Save the Figma link in `docs/design/`.
+- [ ] Add exported design assets to `docs/design/` if needed.
