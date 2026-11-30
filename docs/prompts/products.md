@@ -54,3 +54,26 @@ auth.users(id) without ON DELETE CASCADE. Deleting a test user in
 Supabase would then fail because the profile still points to it.
 
 **Result:** profiles.id now references auth.users(id) ON DELETE CASCADE. No other changes. Checked line 20 in db/setup.sql.
+
+## 2026-11-30 – SHARED-03 (part 1): Shared database connection
+
+### Prompt 4
+
+```
+Read AGENTS.md. This is SHARED-03, part 1: the shared database connection.
+
+- Install the packages postgres and server-only.
+- Create lib/db.ts with one shared postgres.js connection. Import "server-only" so it can never be used in browser code. Read DATABASE_URL from process.env and throw a clear error if it is missing. Use prepare: false, because we use the Supabase Transaction pooler.
+- Update app/page.tsx to be a Server Component that reads all products (name and price) from the products table using lib/db.ts and shows them in a simple list, as a temporary check that the connection works.
+
+Do not change any other files. When you are done, explain which code runs on the server and which runs in the browser, and why DATABASE_URL never reaches the browser.
+```
+
+**Result:** Created lib/db.ts and updated app/page.tsx. `npm run build`
+passed. The 8 products from Supabase are shown on localhost:3000.
+
+**Server vs browser (agent's explanation):** The query and DATABASE*URL
+are only used on the server. `server-only` stops lib/db.ts from being
+imported into browser code. DATABASE_URL has no NEXT_PUBLIC* prefix, so
+Next.js never sends it to the browser. The browser only gets the
+finished HTML list.
