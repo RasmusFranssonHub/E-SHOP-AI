@@ -257,3 +257,18 @@ The design will be created in Figma based on the agreed SOLÉ Studio visual iden
 - [ ] Make final small adjustments.
 - [ ] Save the Figma link in `docs/design/`.
 - [ ] Add exported design assets to `docs/design/` if needed.
+
+## Run locally
+
+Requires Node.js 24 and npm.
+
+```powershell
+git clone https://github.com/RasmusFranssonHub/E-SHOP-AI.git
+cd E-SHOP-AI
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. Stop the server with Ctrl+C.
+
+To check the production build, run `npm run build`.
