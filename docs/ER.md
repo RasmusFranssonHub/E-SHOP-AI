@@ -55,10 +55,13 @@ erDiagram
     orders {
         uuid id PK
         uuid user_id FK
+        text customer_name
+        text email
         numeric total_amount
         text status
         text delivery_address
         text postal_code
+        text city
         timestamptz created_at
     }
 
@@ -96,7 +99,7 @@ Stores all products available in the shop.
 | Column | Type | Constraints |
 |---|---|---|
 | id | UUID | Primary key |
-| category_id | UUID | Foreign key to categories(id) |
+| category_id | UUID | NOT NULL, foreign key to categories(id) |
 | name | TEXT | NOT NULL |
 | description | TEXT | NOT NULL |
 | price | NUMERIC(10,2) | NOT NULL, CHECK price >= 0 |
@@ -132,11 +135,14 @@ Stores customer orders.
 | Column | Type | Constraints |
 |---|---|---|
 | id | UUID | Primary key |
-| user_id | UUID | Foreign key to profiles(id) |
+| user_id | UUID | NOT NULL, foreign key to profiles(id) |
+| customer_name | TEXT | NOT NULL |
+| email | TEXT | NOT NULL |
 | total_amount | NUMERIC(10,2) | NOT NULL, CHECK total_amount >= 0 |
 | status | TEXT | NOT NULL, DEFAULT 'pending' |
 | delivery_address | TEXT | NOT NULL |
 | postal_code | TEXT | NOT NULL |
+| city | TEXT | NOT NULL |
 | created_at | TIMESTAMPTZ | NOT NULL, DEFAULT NOW() |
 
 Each order belongs to one customer.
@@ -144,6 +150,7 @@ Each order belongs to one customer.
 A customer can have multiple orders.
 
 The delivery address is stored in the order to preserve the address used at purchase time.
+The customer's name, email address, postal code and city are also stored with the order as the checkout details used at purchase time.
 
 Allowed initial order status:
 - pending

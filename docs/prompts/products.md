@@ -1,0 +1,56 @@
+# Prompt log – Chariklia (Products)
+
+## 2026-11-30 – SHARED-01: Supabase project
+
+No prompt. Done by hand in the Supabase dashboard: created the shared
+project, copied DATABASE_URL (Transaction pooler), Project URL and the
+publishable key into .env.local. Checked with `git status` that
+.env.local is not tracked by git. Started the app with `npm run dev`.
+
+## 2026-11-30 – SHARED-02: Database setup
+
+### Prompt 1
+
+```
+Read AGENTS.md, docs/PRD.md, docs/ER.md and README.md (the Swedish fixed requirements).
+
+Create db/setup.sql for Supabase Postgres that matches docs/ER.md.
+- Tables: categories, products, profiles, orders, order_items, with the primary keys, foreign keys and CHECK constraints from ER.md.
+- The fixed requirements say checkout collects name, email, postal code and city. Add customer_name, email and city to orders, and update docs/ER.md so it matches.
+- Add a trigger on auth.users that creates a profile row automatically on sign-up. Use full_name from the user metadata, with an empty string as fallback.
+- Enable Row Level Security on all tables, with the policies described in ER.md section 6.
+- Make the script safe to run again.
+- Add seed data: the categories Floral, Woody and Sweet, and about 8 scented candles with placeholder image URLs.
+
+Do not change any other files. When you are done, explain each table and relation in simple terms.
+```
+
+**Result:** Created db/setup.sql (five tables, RLS policies, profile
+trigger, 3 categories and 8 candles) and updated docs/ER.md with the new
+checkout columns. It could not test the SQL because psql is not installed.
+
+**What went wrong:** The agent removed the ER diagram image link from
+docs/ER.md without being asked. I noticed it in the agent's summary
+and asked it to put the link back (Prompt 2).
+
+### Prompt 2
+
+```
+Put the image link back at the top of docs/ER.md exactly as it was: ![ER-diagram](image.png). Do not change anything else.
+```
+
+**Result:** The image link was restored. The image is outdated (it is
+missing customer_name, email and city), so I will replace it with a
+screenshot from Supabase Schema Visualizer after running the SQL.
+
+### Prompt 3
+
+```
+In db/setup.sql, change profiles.id to reference auth.users(id) ON DELETE CASCADE, so deleting a test user also deletes the profile. Do not change anything else.
+```
+
+**Why:** When reviewing setup.sql I found that profiles.id referenced
+auth.users(id) without ON DELETE CASCADE. Deleting a test user in
+Supabase would then fail because the profile still points to it.
+
+**Result:** profiles.id now references auth.users(id) ON DELETE CASCADE. No other changes. Checked line 20 in db/setup.sql.
