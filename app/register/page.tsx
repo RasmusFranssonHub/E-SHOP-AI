@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function RegisterPage() {
   return (
     <main>
@@ -35,6 +37,10 @@ export default function RegisterPage() {
           <button type="submit">Skapa konto</button>
         </fieldset>
       </form>
+
+      <p>
+        Har du redan ett konto? <Link href="/login">Logga in</Link>
+      </p>
     </main>
   );
 }
