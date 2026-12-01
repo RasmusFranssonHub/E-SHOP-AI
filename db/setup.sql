@@ -141,14 +141,10 @@ SET name = EXCLUDED.name,
 INSERT INTO public.products
     (id, category_id, name, description, price, image_url, stock, is_active)
 VALUES
-    ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Rose Garden', 'A gentle rose scent with fresh green notes.', 24.00, 'https://placehold.co/600x600?text=Rose+Garden', 30, TRUE),
-    ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Lavender Fields', 'Calming lavender with a clean herbal finish.', 22.00, 'https://placehold.co/600x600?text=Lavender+Fields', 25, TRUE),
-    ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Jasmine Dawn', 'Delicate jasmine balanced with soft citrus.', 26.00, 'https://placehold.co/600x600?text=Jasmine+Dawn', 20, TRUE),
-    ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Cedarwood', 'Grounding cedarwood with a smooth, earthy aroma.', 25.00, 'https://placehold.co/600x600?text=Cedarwood', 24, TRUE),
-    ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000002', 'Amber & Oak', 'Rich amber blended with dry oak and spice.', 28.00, 'https://placehold.co/600x600?text=Amber+and+Oak', 18, TRUE),
-    ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000002', 'Forest Walk', 'Fresh pine and moss evoke a quiet woodland.', 23.00, 'https://placehold.co/600x600?text=Forest+Walk', 22, TRUE),
-    ('20000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000003', 'Vanilla Cream', 'Creamy vanilla with a soft, cozy sweetness.', 21.00, 'https://placehold.co/600x600?text=Vanilla+Cream', 28, TRUE),
-    ('20000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000003', 'Honeyed Fig', 'Ripe fig and golden honey create a mellow scent.', 27.00, 'https://placehold.co/600x600?text=Honeyed+Fig', 16, TRUE)
+    ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', 'Vanilla Glow', 'A warm vanilla candle that brings a soft, cozy glow.', 149.00, '/images/products/vanilla-glow.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Soft Morning', 'A fresh floral candle that adds a calm start to the day.', 159.00, '/images/products/soft-morning.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Calm Evening', 'A gentle floral candle that creates a peaceful evening atmosphere.', 149.00, '/images/products/calm-evening.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Amber Woods', 'A rich amber and wood scent that feels warm and grounding.', 169.00, '/images/products/amber-woods.png', 20, TRUE)
 ON CONFLICT (id) DO UPDATE
 SET category_id = EXCLUDED.category_id,
     name = EXCLUDED.name,

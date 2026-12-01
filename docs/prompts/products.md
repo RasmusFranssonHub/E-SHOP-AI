@@ -77,3 +77,26 @@ are only used on the server. `server-only` stops lib/db.ts from being
 imported into browser code. DATABASE_URL has no NEXT_PUBLIC* prefix, so
 Next.js never sends it to the browser. The browser only gets the
 finished HTML list.
+
+## 2026-12-01 – PRODUCTS-01 (update): Seed products from the Figma design
+
+The products in the database did not match our Figma design, which has
+four candles with real photos and prices in Swedish kronor. I exported the
+four candle images from Figma and saved them in public/images/products/.
+
+### Prompt 5
+
+```
+Update the seed data in db/setup.sql to match our Figma design. Replace the 8 products with these 4, and reuse the first 4 product ids (20000000-0000-4000-8000-000000000001 to ...000000000004):
+
+- Vanilla Glow, category Sweet, price 149.00, image_url /images/products/vanilla-glow.png
+- Soft Morning, category Floral, price 159.00, image_url /images/products/soft-morning.png
+- Calm Evening, category Floral, price 149.00, image_url /images/products/calm-evening.png
+- Amber Woods, category Woody, price 169.00, image_url /images/products/amber-woods.png
+
+Write a short one-sentence description for each product and give each a stock of 20. The prices are in Swedish kronor. Do not change anything else in the file.
+```
+
+**Result:** Replaced the 8 products with the 4 from the design (+4 −8
+lines). No other changes. Ran setup.sql in Supabase and deleted the old
+products with a one-time SQL statement. Table Editor shows 4 products.
