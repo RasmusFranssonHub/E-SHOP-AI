@@ -174,3 +174,39 @@ When a category has fewer than 4 products, the cards are on the left side. Cente
 
 **Result:** When a category has 1 or 2 candles, the cards are now in the
 middle of the page.
+
+## 2026-12-01 – Integration tests for PRODUCTS-01, 02 and 03
+
+The group agreed to use Vitest.
+
+### Prompt 10
+
+```
+Add integration tests for my tickets PRODUCTS-01, PRODUCTS-02 and PRODUCTS-03. Use Vitest. Follow AGENTS.md.
+
+1. Install Vitest and make "npm test" run the tests.
+2. Put the tests in tests/products.test.ts.
+3. Test that getProducts() gets the 4 products from our real Supabase database, and that every product has a name, a price and an image_url.
+4. Test that getCategories() gets the 3 categories: Floral, Sweet and Woody.
+5. Test that getProducts() with the category "Floral" only gives back the 2 Floral products.
+6. The tests need DATABASE_URL from .env.local.
+7. lib/db.ts imports "server-only", which does not work in tests. Mock it in the test setup.
+8. Close the database connection after the tests, so the test run finishes.
+
+Do not change any other files. Run npm test and explain in simple words what each test checks.
+```
+
+**Result:** `npm test` passes with 3 tests:
+
+1. The database returns 4 products, each with a name, price and image URL.
+2. The categories are Floral, Sweet and Woody.
+3. Filtering by Floral returns only Calm Evening and Soft Morning.
+
+The tests use the real Supabase database through lib/db.ts, so they also
+cover PRODUCTS-01 (database and seed data) and SHARED-03 (the shared
+connection).
+
+**What I noticed:** The agent found a problem that was not in my prompt.
+Next.js does not read .env.local when NODE_ENV is "test", so the tests
+could not find DATABASE_URL. The agent solved it by loading Next's env
+loader in development mode in the test setup.
