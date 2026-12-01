@@ -100,3 +100,33 @@ Write a short one-sentence description for each product and give each a stock of
 **Result:** Replaced the 8 products with the 4 from the design (+4 −8
 lines). No other changes. Ran setup.sql in Supabase and deleted the old
 products with a one-time SQL statement. Table Editor shows 4 products.
+
+## 2026-12-01 – PRODUCTS-02: Product catalog
+
+### Prompt 6
+
+I attached an export of the Produktkatalog frame from Figma.
+
+```
+This is ticket PRODUCTS-02: Product catalog. Follow AGENTS.md.
+The attached image shows how the page should look.
+
+1. Make a function that gets all products from the database. Put it in lib/products.ts and use lib/db.ts.
+2. Make a function that shows prices as Swedish kronor, like "149 kr". Put it in lib/format.ts.
+3. Make a page at /products that shows all products in a grid, like the image: 4 per row on a computer, 2 per row on a phone.
+4. Each product card shows the image, the name in capital letters, a short description and the price. Put the card in components/ProductCard.tsx.
+5. The images are in public/images/products/.
+6. Clicking a card goes to /products/[id]. It is OK if that page does not exist yet.
+7. If there are no products, show a short message.
+
+Do not make a header or menu. Do not change the database or lib/db.ts.
+When you are done, run npm run build and explain in simple words which files run on the server and which run in the browser.
+```
+
+**Result:** The page /products shows the 4 candles with images, names in
+capital letters, descriptions and prices like "149 kr".
+
+**What went wrong:** The agent wanted to start a second dev server, but
+mine was already running, so I skipped it. The grid goes all the way to
+the edges of the screen, so the cards are bigger than in the design. I
+will fix that later.
