@@ -130,3 +130,47 @@ capital letters, descriptions and prices like "149 kr".
 mine was already running, so I skipped it. The grid goes all the way to
 the edges of the screen, so the cards are bigger than in the design. I
 will fix that later.
+
+## 2026-12-01 – PRODUCTS-03: Category filtering
+
+### Prompt 7
+
+```
+This is ticket PRODUCTS-03: Category filtering. Follow AGENTS.md and docs/PRD.md section 5.2.
+
+1. Add a function getCategories() in lib/products.ts that gets all categories from the database.
+2. Change getProducts() so it can get only the products in one category.
+3. On the /products page, show a row of category buttons above the products: "All" first, then one button per category.
+4. Use the address to remember the category, like /products?category=Woody. Clicking a button changes the address.
+5. Clicking "All" shows all products again.
+6. Show which button is selected, for example with a line under it.
+7. Keep the page a Server Component. The filter should work without client-side JavaScript.
+
+Keep the same style as the product cards. Do not change the database or lib/db.ts.
+When you are done, run npm run build and explain in simple words how the filter works.
+```
+
+**Result:** The filter works. Floral shows 2 candles, Sweet 1, Woody 1, and
+"All" shows all 4. The category is saved in the address, for example
+/products?category=Floral.
+
+**What went wrong:** When I read docs/PRD.md section 5.2, I saw that the
+button should be called "All Products", not "All". The prompt was wrong,
+so I fixed it with Prompt 8.
+
+### Prompt 8
+
+```
+In docs/PRD.md the button is called "All Products", not "All". Rename the button to "All Products". Change nothing else.
+```
+
+**Result:** The button is now called "All Products".
+
+### Prompt 9
+
+```
+When a category has fewer than 4 products, the cards are on the left side. Center the cards on the page instead, but keep the same card size. Change nothing else.
+```
+
+**Result:** When a category has 1 or 2 candles, the cards are now in the
+middle of the page.
