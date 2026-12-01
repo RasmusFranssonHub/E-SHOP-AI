@@ -1,46 +1,77 @@
+import Image from "next/image";
 import Link from "next/link";
+import AuthHeader from "../../components/AuthHeader";
 
 export default function RegisterPage() {
   return (
-    <main>
-      <h1>Skapa konto</h1>
-      <p>Registreringen är inte aktiverad ännu.</p>
+    <div className="auth-page">
+      <AuthHeader />
 
-      <form>
-        <fieldset disabled>
-          <legend>Kontouppgifter</legend>
+      <main className="auth-content">
+        <h1>Create your account</h1>
+        <p className="auth-notice">Registration is not available yet.</p>
 
-          <p>
-            <label htmlFor="full-name">Namn</label>
-            <br />
-            <input id="full-name" name="fullName" autoComplete="name" required />
-          </p>
+        <form className="auth-form">
+          <fieldset disabled>
+            <div className="auth-field">
+              <label htmlFor="register-name">Name</label>
+              <input
+                id="register-name"
+                name="fullName"
+                autoComplete="name"
+                required
+              />
+            </div>
 
-          <p>
-            <label htmlFor="email">E-postadress</label>
-            <br />
-            <input id="email" name="email" type="email" autoComplete="email" required />
-          </p>
+            <div className="auth-field">
+              <label htmlFor="register-email">Email</label>
+              <input
+                id="register-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+              />
+            </div>
 
-          <p>
-            <label htmlFor="password">Lösenord</label>
-            <br />
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-            />
-          </p>
+            <div className="auth-field">
+              <label htmlFor="register-password">Password</label>
+              <div className="auth-input-wrap">
+                <input
+                  id="register-password"
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                />
+                <span className="auth-password-toggle" aria-hidden="true">
+                  <Image
+                    src="/icons/eye-open.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
+                </span>
+              </div>
+            </div>
 
-          <button type="submit">Skapa konto</button>
-        </fieldset>
-      </form>
+            <button className="auth-submit" type="submit" disabled>
+              <span>CREATE ACCOUNT</span>
+              <Image
+                src="/icons/arrow-right.svg"
+                alt=""
+                width={44}
+                height={22}
+              />
+            </button>
+          </fieldset>
+        </form>
 
-      <p>
-        Har du redan ett konto? <Link href="/login">Logga in</Link>
-      </p>
-    </main>
+        <p className="auth-footer">
+          <span>Already have an account?</span>
+          <Link href="/login">Log in</Link>
+        </p>
+      </main>
+    </div>
   );
 }
