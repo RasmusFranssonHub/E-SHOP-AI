@@ -1,18 +1,55 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import AuthHeader from "../../components/AuthHeader";
+import { createClient } from "../../lib/supabase/client";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+    setLoading(true);
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) {
+        setErrorMessage("Kunde inte logga in. Kontrollera din e-post och ditt lösenord.");
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Login request failed.", error);
+      setErrorMessage("Något gick fel. Försök igen.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="auth-page">
       <AuthHeader />
 
       <main className="auth-content">
         <h1>Log in to your account</h1>
-        <p className="auth-notice">Login is not available yet.</p>
 
-        <form className="auth-form">
-          <fieldset disabled>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <fieldset disabled={loading}>
             <div className="auth-field">
               <label htmlFor="login-email">Email</label>
               <input
@@ -20,6 +57,8 @@ export default function LoginPage() {
                 name="email"
                 type="email"
                 autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 required
               />
             </div>
@@ -32,6 +71,8 @@ export default function LoginPage() {
                   name="password"
                   type="password"
                   autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
                   required
                 />
                 <span className="auth-password-toggle" aria-hidden="true">
@@ -45,8 +86,8 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <button className="auth-submit" type="submit" disabled>
-              <span>LOG IN</span>
+            <button className="auth-submit" type="submit">
+              <span>{loading ? "LOGGING IN..." : "LOG IN"}</span>
               <Image
                 src="/icons/arrow-right.svg"
                 alt=""
@@ -55,6 +96,11 @@ export default function LoginPage() {
               />
             </button>
           </fieldset>
+          {errorMessage && (
+            <p className="auth-status" role="alert">
+              {errorMessage}
+            </p>
+          )}
         </form>
 
         <p className="auth-footer">
