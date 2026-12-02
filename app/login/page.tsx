@@ -1,8 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import AuthHeader from "../../components/AuthHeader";
 import { createClient } from "../../lib/supabase/client";
 
 export default function LoginPage() {
@@ -40,52 +42,72 @@ export default function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Logga in</h1>
+    <div className="auth-page">
+      <AuthHeader />
 
-      <form onSubmit={handleSubmit}>
-        <fieldset disabled={loading}>
-          <legend>Inloggningsuppgifter</legend>
+      <main className="auth-content">
+        <h1>Log in to your account</h1>
 
-          <p>
-            <label htmlFor="email">E-postadress</label>
-            <br />
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </p>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <fieldset disabled={loading}>
+            <div className="auth-field">
+              <label htmlFor="login-email">Email</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
 
-          <p>
-            <label htmlFor="password">Lösenord</label>
-            <br />
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-          </p>
+            <div className="auth-field">
+              <label htmlFor="login-password">Password</label>
+              <div className="auth-input-wrap">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
+                <span className="auth-password-toggle" aria-hidden="true">
+                  <Image
+                    src="/icons/eye-open.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
+                </span>
+              </div>
+            </div>
 
-          <button type="submit">
-            {loading ? "Loggar in..." : "Logga in"}
-          </button>
-        </fieldset>
+            <button className="auth-submit" type="submit">
+              <span>{loading ? "LOGGING IN..." : "LOG IN"}</span>
+              <Image
+                src="/icons/arrow-right.svg"
+                alt=""
+                width={44}
+                height={22}
+              />
+            </button>
+          </fieldset>
+          {errorMessage && (
+            <p className="auth-status" role="alert">
+              {errorMessage}
+            </p>
+          )}
+        </form>
 
-        {errorMessage && <p role="alert">{errorMessage}</p>}
-      </form>
-
-      <p>
-        Har du inget konto? <Link href="/register">Skapa konto</Link>
-      </p>
-    </main>
+        <p className="auth-footer">
+          <span>Don&apos;t have an account?</span>
+          <Link href="/register">Register here!</Link>
+        </p>
+      </main>
+    </div>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import AuthHeader from "../../components/AuthHeader";
 import { createClient } from "../../lib/supabase/client";
 
 export default function RegisterPage() {
@@ -59,67 +61,91 @@ export default function RegisterPage() {
   }
 
   return (
-    <main>
-      <h1>Skapa konto</h1>
+    <div className="auth-page">
+      <AuthHeader />
 
-      <form onSubmit={handleSubmit}>
-        <fieldset disabled={loading}>
-          <legend>Kontouppgifter</legend>
+      <main className="auth-content">
+        <h1>Create your account</h1>
 
-          <p>
-            <label htmlFor="full-name">Namn</label>
-            <br />
-            <input
-              id="full-name"
-              name="fullName"
-              autoComplete="name"
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              required
-            />
-          </p>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <fieldset disabled={loading}>
+            <div className="auth-field">
+              <label htmlFor="register-name">Name</label>
+              <input
+                id="register-name"
+                name="fullName"
+                autoComplete="name"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                required
+              />
+            </div>
 
-          <p>
-            <label htmlFor="email">E-postadress</label>
-            <br />
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </p>
+            <div className="auth-field">
+              <label htmlFor="register-email">Email</label>
+              <input
+                id="register-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
 
-          <p>
-            <label htmlFor="password">Lösenord</label>
-            <br />
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              minLength={6}
-              required
-            />
-          </p>
+            <div className="auth-field">
+              <label htmlFor="register-password">Password</label>
+              <div className="auth-input-wrap">
+                <input
+                  id="register-password"
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  minLength={6}
+                  required
+                />
+                <span className="auth-password-toggle" aria-hidden="true">
+                  <Image
+                    src="/icons/eye-open.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
+                </span>
+              </div>
+            </div>
 
-          <button type="submit">
-            {loading ? "Skapar konto..." : "Skapa konto"}
-          </button>
-        </fieldset>
+            <button className="auth-submit" type="submit">
+              <span>{loading ? "CREATING ACCOUNT..." : "CREATE ACCOUNT"}</span>
+              <Image
+                src="/icons/arrow-right.svg"
+                alt=""
+                width={44}
+                height={22}
+              />
+            </button>
+          </fieldset>
 
-        {errorMessage && <p role="alert">{errorMessage}</p>}
-        {statusMessage && <p role="status">{statusMessage}</p>}
-      </form>
+          {errorMessage && (
+            <p className="auth-status" role="alert">
+              {errorMessage}
+            </p>
+          )}
+          {statusMessage && (
+            <p className="auth-status" role="status">
+              {statusMessage}
+            </p>
+          )}
+        </form>
 
-      <p>
-        Har du redan ett konto? <Link href="/login">Logga in</Link>
-      </p>
-    </main>
+        <p className="auth-footer">
+          <span>Already have an account?</span>
+          <Link href="/login">Log in</Link>
+        </p>
+      </main>
+    </div>
   );
 }
