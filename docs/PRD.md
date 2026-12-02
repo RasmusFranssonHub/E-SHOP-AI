@@ -196,7 +196,7 @@ The detailed database structure and relationships are documented in `docs/ER.md`
 
 ## 9. Design Requirements
 
-The website follows the SOLÉ Studio visual identity.
+The website follows the SOLÉ Studio visual identity, inspired by minimalist premium candle brands.
 
 ### Brand Identity
 
@@ -206,27 +206,73 @@ Slogan: A little warmth, every day.
 
 ### Color Palette
 
-- Warm Cream: #F7F3EB
-- Sand: #E7D8C5
-- Terracotta: #B87955
-- Dark Brown: #49382F
-- White: #FFFFFF
+White: #FFFFFF – Main background and product cards.
+
+Light Gray: #D8D8D8 – Hero background and image areas.
+
+Soft Gray: #F3F3F1 – Secondary backgrounds.
+
+Charcoal: #222222 – Main text, headings and logo.
+
+Muted Gray: #777777 – Secondary text and subtle details.
 
 ### Typography
 
-- Playfair Display for headings.
-- Inter for body text.
+Cormorant Garamond for the logo and elegant headings.
+
+Inter for navigation, body text, product information, forms and buttons.
+
+### Navigation
+
+The website uses a consistent single-row header across all pages:
+
+Left: SHOP
+
+Center: SOLÉ Studio logo
+
+Right: ACCOUNT and CART
+
+No secondary navigation menu or search functionality is required.
 
 ### Design Principles
 
-- Minimalist and Scandinavian-inspired.
-- Warm and elegant colors.
-- Simple navigation.
-- Consistent product cards.
-- Responsive desktop and mobile layouts.
-- Clear buttons and forms.
+Minimalist and premium visual appearance.
 
-The implementation should follow the approved Figma design, with only minor visual adjustments when needed.
+White and neutral gray backgrounds.
+
+Dark typography with clear visual hierarchy.
+
+Elegant serif typography combined with clean sans-serif text.
+
+Large product images with minimal decoration.
+
+Simple layouts with generous whitespace.
+
+Thin dividers and restrained borders.
+
+Consistent product cards, buttons and forms.
+
+Responsive desktop and mobile layouts.
+
+### Page Layout
+
+Homepage: Large hero image, welcome section, Shop Now button and selected products.
+
+Product catalog: Product grid with category filtering.
+
+Product details: Large product image and product information displayed side by side.
+
+Shopping cart: Clean layout showing products, quantities and total price.
+
+Checkout: Customer information form and order summary.
+
+Login and registration: Minimalist forms.
+
+Customer profile: Clear presentation of customer information.
+
+Order history: Simple and readable order list.
+
+The approved Figma design is the primary visual reference for implementation. Only minor adjustments should be made when necessary to support responsiveness and functionality.
 
 ## 10. Out of Scope
 
