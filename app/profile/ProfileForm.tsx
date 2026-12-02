@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useState } from "react";
 import { saveProfile, type ProfileFormState } from "./actions";
 
@@ -25,13 +26,12 @@ export default function ProfileForm({
   const [postalValue, setPostalValue] = useState(postalCode ?? "");
 
   return (
-    <form action={formAction}>
+    <form className="auth-form profile-form" action={formAction}>
       <fieldset disabled={pending}>
-        <legend>Edit profile</legend>
+        <legend className="profile-form-legend">Edit profile</legend>
 
-        <p>
+        <div className="auth-field">
           <label htmlFor="fullName">Full name</label>
-          <br />
           <input
             id="fullName"
             name="fullName"
@@ -40,11 +40,10 @@ export default function ProfileForm({
             onChange={(event) => setNameValue(event.target.value)}
             required
           />
-        </p>
+        </div>
 
-        <p>
+        <div className="auth-field">
           <label htmlFor="address">Delivery address</label>
-          <br />
           <input
             id="address"
             name="address"
@@ -52,11 +51,10 @@ export default function ProfileForm({
             value={addressValue}
             onChange={(event) => setAddressValue(event.target.value)}
           />
-        </p>
+        </div>
 
-        <p>
+        <div className="auth-field">
           <label htmlFor="postalCode">Postal code</label>
-          <br />
           <input
             id="postalCode"
             name="postalCode"
@@ -64,15 +62,24 @@ export default function ProfileForm({
             value={postalValue}
             onChange={(event) => setPostalValue(event.target.value)}
           />
-        </p>
+        </div>
 
-        <button type="submit">
-          {pending ? "Saving..." : "Save changes"}
+        <button className="auth-submit" type="submit">
+          <span>{pending ? "SAVING..." : "SAVE CHANGES"}</span>
+          <Image
+            src="/icons/arrow-right.svg"
+            alt=""
+            width={44}
+            height={22}
+          />
         </button>
       </fieldset>
 
       {state.message && (
-        <p role={state.status === "error" ? "alert" : "status"}>
+        <p
+          className="auth-status"
+          role={state.status === "error" ? "alert" : "status"}
+        >
           {state.message}
         </p>
       )}

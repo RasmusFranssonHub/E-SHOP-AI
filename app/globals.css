@@ -235,3 +235,51 @@ main {
     font-size: 13px;
   }
 }
+
+.profile-section {
+  margin-top: 48px;
+}
+
+.profile-section h2,
+.profile-form-legend {
+  margin: 0 0 24px;
+  padding: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 26px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.profile-details {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 40px;
+}
+
+.profile-details > div {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-stone);
+}
+
+.profile-details dt {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.profile-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-form .auth-status {
+  color: var(--color-charcoal);
+}
+
+@media (max-width: 480px) {
+  .profile-details > div {
+    grid-template-columns: 1fr;
+  }
+}
