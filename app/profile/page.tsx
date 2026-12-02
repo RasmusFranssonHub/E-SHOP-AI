@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import AuthHeader from "../../components/AuthHeader";
 import { getCurrentProfile } from "../../lib/profile";
 import ProfileForm from "./ProfileForm";
 
@@ -11,34 +12,50 @@ export default async function ProfilePage() {
   }
 
   return (
-    <main>
-      <h1>My profile</h1>
+    <div className="auth-page">
+      <AuthHeader />
 
-      <h2>Personal details</h2>
-      <dl>
-        <dt>Full name</dt>
-        <dd>{profile.full_name || "Not provided"}</dd>
+      <main className="auth-content">
+        <h1>My profile</h1>
 
-        <dt>Email</dt>
-        <dd>{profile.email}</dd>
+        <section className="profile-section" aria-labelledby="personal-details">
+          <h2 id="personal-details">Personal details</h2>
 
-        <dt>Delivery address</dt>
-        <dd>{profile.address || "Not provided"}</dd>
+          <dl className="profile-details">
+            <div>
+              <dt>Full name</dt>
+              <dd>{profile.full_name || "Not provided"}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{profile.email}</dd>
+            </div>
+            <div>
+              <dt>Delivery address</dt>
+              <dd>{profile.address || "Not provided"}</dd>
+            </div>
+            <div>
+              <dt>Postal code</dt>
+              <dd>{profile.postal_code || "Not provided"}</dd>
+            </div>
+          </dl>
 
-        <dt>Postal code</dt>
-        <dd>{profile.postal_code || "Not provided"}</dd>
-      </dl>
+          <ProfileForm
+            fullName={profile.full_name}
+            address={profile.address}
+            postalCode={profile.postal_code}
+          />
+        </section>
 
-      <ProfileForm
-        fullName={profile.full_name}
-        address={profile.address}
-        postalCode={profile.postal_code}
-      />
+        <section className="profile-section" aria-labelledby="order-history">
+          <h2 id="order-history">Order history</h2>
+          <p>Order history is not available yet.</p>
+        </section>
 
-      <h2>Order history</h2>
-      <p>Order history is not available yet.</p>
-
-      <Link href="/">Back to home</Link>
-    </main>
+        <p className="auth-footer">
+          <Link href="/">Back to shop</Link>
+        </p>
+      </main>
+    </div>
   );
 }
