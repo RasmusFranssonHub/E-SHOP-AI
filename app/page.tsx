@@ -3,7 +3,6 @@ import AddToCart from "./cart/add-to-cart";
 import { sql } from "../lib/db";
 import LogoutButton from "../components/LogoutButton";
 import { createClient } from "../lib/supabase/server";
-import Link from "next/link";
 
 type Product = {
   id: string;
