@@ -1,46 +1,44 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentProfile } from "../../lib/profile";
+import ProfileForm from "./ProfileForm";
 
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const profile = await getCurrentProfile();
+
+  if (!profile) {
+    redirect("/login");
+  }
+
   return (
     <main>
       <h1>My profile</h1>
-      <p>Profile functionality is not available yet.</p>
 
-      <form>
-        <fieldset disabled>
-          <legend>Personal details</legend>
+      <h2>Personal details</h2>
+      <dl>
+        <dt>Full name</dt>
+        <dd>{profile.full_name || "Not provided"}</dd>
 
-          <p>
-            <label htmlFor="fullName">Full name</label>
-            <br />
-            <input id="fullName" name="fullName" autoComplete="name" />
-          </p>
+        <dt>Email</dt>
+        <dd>{profile.email}</dd>
 
-          <p>
-            <label htmlFor="email">Email</label>
-            <br />
-            <input id="email" name="email" type="email" autoComplete="email" />
-          </p>
+        <dt>Delivery address</dt>
+        <dd>{profile.address || "Not provided"}</dd>
 
-          <p>
-            <label htmlFor="address">Delivery address</label>
-            <br />
-            <input id="address" name="address" autoComplete="street-address" />
-          </p>
+        <dt>Postal code</dt>
+        <dd>{profile.postal_code || "Not provided"}</dd>
+      </dl>
 
-          <p>
-            <label htmlFor="postalCode">Postal code</label>
-            <br />
-            <input id="postalCode" name="postalCode" autoComplete="postal-code" />
-          </p>
-
-          <button type="submit">Save changes</button>
-        </fieldset>
-      </form>
+      <ProfileForm
+        fullName={profile.full_name}
+        address={profile.address}
+        postalCode={profile.postal_code}
+      />
 
       <h2>Order history</h2>
       <p>Order history is not available yet.</p>
-      <Link href="/login">Go to login</Link>
+
+      <Link href="/">Back to home</Link>
     </main>
   );
 }

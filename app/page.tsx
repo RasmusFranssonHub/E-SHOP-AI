@@ -1,6 +1,7 @@
 import { sql } from "../lib/db";
 import LogoutButton from "../components/LogoutButton";
 import { createClient } from "../lib/supabase/server";
+import Link from "next/link";
 
 type Product = {
   name: string;
@@ -47,7 +48,10 @@ export default async function Home() {
       {authUnavailable ? (
         <p role="alert">Kunde inte kontrollera inloggningsstatus.</p>
       ) : authData?.claims ? (
-        <LogoutButton />
+        <>
+  <Link href="/profile">My profile</Link>
+  <LogoutButton />
+</>
       ) : null}
     </main>
   );
