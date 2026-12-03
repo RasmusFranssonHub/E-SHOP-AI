@@ -251,3 +251,99 @@ The header is there but the text is invisible, probably white on white. Make the
 
 **Result:** The header with SHOP, SOLÉ Studio, ACCOUNT and CART is now
 visible on the catalog page.
+
+## 2026-12-03 – PRODUCTS-04: Product details and cart integration
+
+Rasmus had already built the cart in app/cart/cart-store.ts, with a
+function addToCart(product, quantity). My product page uses that function,
+so I did not build a cart of my own. I attached an export of the
+Produktsida frame from Figma.
+
+### Prompt 14
+
+```
+This is ticket PRODUCTS-04: Product details and cart integration. Follow AGENTS.md and docs/PRD.md section 5.3. The attached image shows how the page should look.
+
+1. Add a function getProductById(id) in lib/products.ts that gets one active product with its category name.
+2. Make the page app/products/[id]/page.tsx. Show the shared header from components/AuthHeader.tsx at the top, like on the /products page.
+3. Show a large image, the name, the description, the price (use formatPrice), the category and how many are in stock.
+4. If the product does not exist, show the 404 page.
+5. Add a quantity selector (− 1 +). It cannot go below 1 or above the stock.
+6. Add an "Add to cart" button that uses addToCart() from app/cart/cart-store.ts. Send the price as the string from the database, like "149.00", because cart-store checks that format. Show a short message when the candle has been added.
+7. If the stock is 0, show "Out of stock" and disable the button.
+8. Use the same style as the /products page.
+
+Put the quantity selector and button in components/AddToCartForm.tsx. Only that file needs to be a Client Component.
+Do not change app/cart/cart-store.ts, AuthHeader.tsx or other group members' files.
+When you are done, run npm run build and explain in simple words which parts run on the server and which run in the browser.
+```
+
+**Result:** The product page works. The add to cart button puts the candle
+in Rasmus' cart, and I checked it on /cart.
+
+**What I noticed:** `npm run build` failed because of my test file from
+PRODUCTS-03. The test tried to change NODE_ENV, which TypeScript does not
+allow. The agent fixed tests/products.test.ts (+4 −4) even though I did not
+ask for it, so the build could pass. I ran `npm test` myself afterwards and
+all 3 tests still passed.
+
+### Prompts 15–17: Making the page look like the design
+
+The page did not look like the Figma design. The image was zoomed in on
+the label, and the quantity selector and button were not on one row.
+
+```
+The product page should look more like the attached Figma design.
+
+1. Show the whole candle image without cropping it. Use object-fit: contain, so the full image is visible.
+2. Put the quantity selector (− 1 +) and the ADD TO CART button next to each other on one row, like in the design.
+3. Make the name and the price large and in capital letters, like "SOFT MORNING" and "159 KR".
+4. Keep the category, the description and the stock, because docs/PRD.md requires them, but make them small and quiet, so the page still looks like the design.
+
+Only change the files for the product page. Do not change other group members' files.
+```
+
+**What went wrong:** The image is portrait but the box was landscape, so
+there were grey areas on both sides. I asked the agent to make the box the
+same shape as the image:
+
+```
+On the product page, the image box is wider than the image, so there are grey empty areas on the left and right.
+Make the image box the same shape as the image (portrait, aspect ratio 2:3), so the image fills the whole box. Remove the grey background. Keep everything else the same.
+```
+
+**What went wrong:** Now the image filled the whole left half of the
+screen and was much too big, because my prompt did not say how big it
+could be. I fixed it with a maximum size:
+
+```
+The product image is now much too big. Make it smaller:
+1. The image can be at most 440px wide, with the same portrait shape (2:3).
+2. Put the image and the text next to each other, centered vertically, with space between them, like in the Figma design.
+3. The whole page content should be centered and at most 1100px wide.
+4. On a phone, show the image on top (full width) and the text below.
+Keep everything else the same.
+```
+
+**Result:** The page now looks like the design, with the whole candle
+visible and the text next to it.
+
+**What I learned:** A prompt about layout has to say how big things may
+be, not only what shape they should have.
+
+### Prompt 18: Integration tests for PRODUCTS-04
+
+```
+Add integration tests for PRODUCTS-04 in tests/products.test.ts. Use the same setup as the existing tests.
+
+1. Test that getProductById() with the id of Soft Morning (20000000-0000-4000-8000-000000000002) returns Soft Morning, with the category Floral, a price and a stock.
+2. Test that getProductById() with an id that does not exist returns nothing, so the page can show 404.
+
+Do not change any other files. Run npm test and explain in simple words what the new tests check.
+```
+
+**Result:** `npm test` passes with 5 tests.
+
+**Note for the group:** CART in components/AuthHeader.tsx is not a link,
+so you cannot click to the cart from the header. That is Mohammed's file,
+so I told him instead of changing it.
