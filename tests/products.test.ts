@@ -30,11 +30,21 @@ afterAll(async () => {
 
 describe("product database integration", () => {
   it(
-    "gets all four products with a name, price, and image URL",
+    "gets all four products",
     async () => {
       const products = await productsApi.getProducts();
 
       expect(products).toHaveLength(4);
+    },
+    30_000,
+  );
+
+  it(
+    "returns homepage products with a name, price, and image URL",
+    async () => {
+      const products = await productsApi.getProducts();
+
+      expect(products.length).toBeGreaterThan(0);
       for (const product of products) {
         expect(product.name.trim()).not.toBe("");
         expect(product.price).toBeTruthy();

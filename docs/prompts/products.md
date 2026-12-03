@@ -1,15 +1,12 @@
 # Prompt log – Chariklia (Products)
 
-## 2026-11-30 – SHARED-01: Supabase project
+One main prompt per ticket. Follow-up prompts and results are summarized. ⚠️ = the agent did something wrong or unexpected.
 
-No prompt. Done by hand in the Supabase dashboard: created the shared
-project, copied DATABASE_URL (Transaction pooler), Project URL and the
-publishable key into .env.local. Checked with `git status` that
-.env.local is not tracked by git. Started the app with `npm run dev`.
+## SHARED-01 – Supabase project (2026-11-30)
 
-## 2026-11-30 – SHARED-02: Database setup
+No prompt. Created the Supabase project by hand and put the keys in `.env.local`. Checked with `git status` that it is not tracked.
 
-### Prompt 1
+## SHARED-02 – Database (2026-11-30)
 
 ```
 Read AGENTS.md, docs/PRD.md, docs/ER.md and README.md (the Swedish fixed requirements).
@@ -25,39 +22,14 @@ Create db/setup.sql for Supabase Postgres that matches docs/ER.md.
 Do not change any other files. When you are done, explain each table and relation in simple terms.
 ```
 
-**Result:** Created db/setup.sql (five tables, RLS policies, profile
-trigger, 3 categories and 8 candles) and updated docs/ER.md with the new
-checkout columns. It could not test the SQL because psql is not installed.
+**Result:** `db/setup.sql` with five tables, RLS, a profile trigger and seed data. Tested in Supabase: the tables, seed data and trigger work.
 
-**What went wrong:** The agent removed the ER diagram image link from
-docs/ER.md without being asked. I noticed it in the agent's summary
-and asked it to put the link back (Prompt 2).
+**Follow-ups:**
 
-### Prompt 2
+- ⚠️ The agent removed the ER diagram image link without being asked. I asked it to put the link back.
+- ⚠️ In my review I found that `profiles.id` lacked `ON DELETE CASCADE`, so deleting a test user would fail. I asked the agent to add it.
 
-```
-Put the image link back at the top of docs/ER.md exactly as it was: ![ER-diagram](image.png). Do not change anything else.
-```
-
-**Result:** The image link was restored. The image is outdated (it is
-missing customer_name, email and city), so I will replace it with a
-screenshot from Supabase Schema Visualizer after running the SQL.
-
-### Prompt 3
-
-```
-In db/setup.sql, change profiles.id to reference auth.users(id) ON DELETE CASCADE, so deleting a test user also deletes the profile. Do not change anything else.
-```
-
-**Why:** When reviewing setup.sql I found that profiles.id referenced
-auth.users(id) without ON DELETE CASCADE. Deleting a test user in
-Supabase would then fail because the profile still points to it.
-
-**Result:** profiles.id now references auth.users(id) ON DELETE CASCADE. No other changes. Checked line 20 in db/setup.sql.
-
-## 2026-11-30 – SHARED-03 (part 1): Shared database connection
-
-### Prompt 4
+## SHARED-03 – Shared database connection (2026-11-30)
 
 ```
 Read AGENTS.md. This is SHARED-03, part 1: the shared database connection.
@@ -69,22 +41,11 @@ Read AGENTS.md. This is SHARED-03, part 1: the shared database connection.
 Do not change any other files. When you are done, explain which code runs on the server and which runs in the browser, and why DATABASE_URL never reaches the browser.
 ```
 
-**Result:** Created lib/db.ts and updated app/page.tsx. `npm run build`
-passed. The 8 products from Supabase are shown on localhost:3000.
+**Result:** Works, the products are shown on localhost:3000. `DATABASE_URL` stays on the server, because `server-only` blocks browser imports and the variable has no `NEXT_PUBLIC_` prefix.
 
-**Server vs browser (agent's explanation):** The query and DATABASE*URL
-are only used on the server. `server-only` stops lib/db.ts from being
-imported into browser code. DATABASE_URL has no NEXT_PUBLIC* prefix, so
-Next.js never sends it to the browser. The browser only gets the
-finished HTML list.
+## PRODUCTS-01 – Database and seed data (2026-12-01)
 
-## 2026-12-01 – PRODUCTS-01 (update): Seed products from the Figma design
-
-The products in the database did not match our Figma design, which has
-four candles with real photos and prices in Swedish kronor. I exported the
-four candle images from Figma and saved them in public/images/products/.
-
-### Prompt 5
+The database was created in SHARED-02. This ticket updated the seed data to match the Figma design.
 
 ```
 Update the seed data in db/setup.sql to match our Figma design. Replace the 8 products with these 4, and reuse the first 4 product ids (20000000-0000-4000-8000-000000000001 to ...000000000004):
@@ -97,15 +58,11 @@ Update the seed data in db/setup.sql to match our Figma design. Replace the 8 pr
 Write a short one-sentence description for each product and give each a stock of 20. The prices are in Swedish kronor. Do not change anything else in the file.
 ```
 
-**Result:** Replaced the 8 products with the 4 from the design (+4 −8
-lines). No other changes. Ran setup.sql in Supabase and deleted the old
-products with a one-time SQL statement. Table Editor shows 4 products.
+**Result:** 4 candles with images exported from Figma. I removed the old products in Supabase.
 
-## 2026-12-01 – PRODUCTS-02: Product catalog
+## PRODUCTS-02 – Product catalog (2026-12-01)
 
-### Prompt 6
-
-I attached an export of the Produktkatalog frame from Figma.
+Sent with an export of the Figma design.
 
 ```
 This is ticket PRODUCTS-02: Product catalog. Follow AGENTS.md.
@@ -123,17 +80,15 @@ Do not make a header or menu. Do not change the database or lib/db.ts.
 When you are done, run npm run build and explain in simple words which files run on the server and which run in the browser.
 ```
 
-**Result:** The page /products shows the 4 candles with images, names in
-capital letters, descriptions and prices like "149 kr".
+**Result:** `/products` shows the 4 candles with images, names, descriptions and prices like "149 kr".
 
-**What went wrong:** The agent wanted to start a second dev server, but
-mine was already running, so I skipped it. The grid goes all the way to
-the edges of the screen, so the cards are bigger than in the design. I
-will fix that later.
+**Follow-ups:**
 
-## 2026-12-01 – PRODUCTS-03: Category filtering
+- ⚠️ The agent tried to start a second dev server while mine was running. I skipped it.
+- After merging main (2026-12-03), my pages had a cream background and Arial, while the others used white, Inter and Cormorant Garamond. I asked the agent to match their style and to add the shared header.
+- ⚠️ The header text was invisible (white on white). I noticed it because the mouse showed a link where I could not see any text, and asked the agent to give it a dark color.
 
-### Prompt 7
+## PRODUCTS-03 – Category filter (2026-12-01)
 
 ```
 This is ticket PRODUCTS-03: Category filtering. Follow AGENTS.md and docs/PRD.md section 5.2.
@@ -150,116 +105,18 @@ Keep the same style as the product cards. Do not change the database or lib/db.t
 When you are done, run npm run build and explain in simple words how the filter works.
 ```
 
-**Result:** The filter works. Floral shows 2 candles, Sweet 1, Woody 1, and
-"All" shows all 4. The category is saved in the address, for example
-/products?category=Floral.
+**Result:** The filter works, and the category is kept in the address (`/products?category=Floral`).
 
-**What went wrong:** When I read docs/PRD.md section 5.2, I saw that the
-button should be called "All Products", not "All". The prompt was wrong,
-so I fixed it with Prompt 8.
+**Follow-ups:**
 
-### Prompt 8
+- ⚠️ My own prompt was wrong: PRD.md says "All Products", not "All". I asked the agent to rename the button.
+- Centered the cards when a category has fewer than 4 products.
 
-```
-In docs/PRD.md the button is called "All Products", not "All". Rename the button to "All Products". Change nothing else.
-```
+**Tests (Vitest, chosen by the group):** I asked the agent to add integration tests for PRODUCTS-01–03 against the real database. 3 tests pass. The agent found a problem I had missed: Next.js does not load `.env.local` in test mode, so it loaded it in the test setup.
 
-**Result:** The button is now called "All Products".
+## PRODUCTS-04 – Product page and add to cart (2026-12-03)
 
-### Prompt 9
-
-```
-When a category has fewer than 4 products, the cards are on the left side. Center the cards on the page instead, but keep the same card size. Change nothing else.
-```
-
-**Result:** When a category has 1 or 2 candles, the cards are now in the
-middle of the page.
-
-## 2026-12-01 – Integration tests for PRODUCTS-01, 02 and 03
-
-The group agreed to use Vitest.
-
-### Prompt 10
-
-```
-Add integration tests for my tickets PRODUCTS-01, PRODUCTS-02 and PRODUCTS-03. Use Vitest. Follow AGENTS.md.
-
-1. Install Vitest and make "npm test" run the tests.
-2. Put the tests in tests/products.test.ts.
-3. Test that getProducts() gets the 4 products from our real Supabase database, and that every product has a name, a price and an image_url.
-4. Test that getCategories() gets the 3 categories: Floral, Sweet and Woody.
-5. Test that getProducts() with the category "Floral" only gives back the 2 Floral products.
-6. The tests need DATABASE_URL from .env.local.
-7. lib/db.ts imports "server-only", which does not work in tests. Mock it in the test setup.
-8. Close the database connection after the tests, so the test run finishes.
-
-Do not change any other files. Run npm test and explain in simple words what each test checks.
-```
-
-**Result:** `npm test` passes with 3 tests:
-
-1. The database returns 4 products, each with a name, price and image URL.
-2. The categories are Floral, Sweet and Woody.
-3. Filtering by Floral returns only Calm Evening and Soft Morning.
-
-The tests use the real Supabase database through lib/db.ts, so they also
-cover PRODUCTS-01 (database and seed data) and SHARED-03 (the shared
-connection).
-
-**What I noticed:** The agent found a problem that was not in my prompt.
-Next.js does not read .env.local when NODE_ENV is "test", so the tests
-could not find DATABASE_URL. The agent solved it by loading Next's env
-loader in development mode in the test setup.
-
-## 2026-12-03 – PRODUCTS-02/03: Match the style of the rest of the shop
-
-After merging main into my branch, I saw that my catalog page had a cream
-background and Arial, while the login and cart pages had a white
-background, Inter and Cormorant Garamond. The shop did not look like one
-shop.
-
-### Prompt 11
-
-```
-Make the /products page look like the rest of the shop, so it matches the cart and login pages.
-
-1. White background, like the cart page (app/cart/orders.module.css) and the login page.
-2. Use the same fonts as the others: Inter for text (var(--font-inter)) and Cormorant Garamond for headings (var(--font-cormorant)). They are set up in app/layout.tsx.
-3. Use the same text color as the others (#1a1a1a).
-4. Only change app/products/page.module.css and components/ProductCard.module.css. Do not change globals.css or other group members' files.
-```
-
-**Result:** The catalog now has a white background and the same fonts and
-colors as the other pages.
-
-### Prompt 12
-
-```
-Add the existing header from components/AuthHeader.tsx at the top of the /products page, like it is used on app/login/page.tsx. Do not change AuthHeader.tsx or any other group member's files.
-```
-
-**What went wrong:** The header was added, but the text was invisible. It
-was white on a white background, because the header gets its color from
-the page around it. I noticed it because the mouse showed a link where I
-could not see any text.
-
-### Prompt 13
-
-```
-The header is there but the text is invisible, probably white on white. Make the header text visible with the color #1a1a1a and the same fonts as on the login page. Only change files in app/products. Do not change AuthHeader.tsx or globals.css.
-```
-
-**Result:** The header with SHOP, SOLÉ Studio, ACCOUNT and CART is now
-visible on the catalog page.
-
-## 2026-12-03 – PRODUCTS-04: Product details and cart integration
-
-Rasmus had already built the cart in app/cart/cart-store.ts, with a
-function addToCart(product, quantity). My product page uses that function,
-so I did not build a cart of my own. I attached an export of the
-Produktsida frame from Figma.
-
-### Prompt 14
+Uses Rasmus' `addToCart()` from `app/cart/cart-store.ts`, so I did not build my own cart. Sent with an export of the Figma design.
 
 ```
 This is ticket PRODUCTS-04: Product details and cart integration. Follow AGENTS.md and docs/PRD.md section 5.3. The attached image shows how the page should look.
@@ -278,72 +135,32 @@ Do not change app/cart/cart-store.ts, AuthHeader.tsx or other group members' fil
 When you are done, run npm run build and explain in simple words which parts run on the server and which run in the browser.
 ```
 
-**Result:** The product page works. The add to cart button puts the candle
-in Rasmus' cart, and I checked it on /cart.
+**Result:** The product page works, and the candle ends up in the cart (checked on `/cart`).
 
-**What I noticed:** `npm run build` failed because of my test file from
-PRODUCTS-03. The test tried to change NODE_ENV, which TypeScript does not
-allow. The agent fixed tests/products.test.ts (+4 −4) even though I did not
-ask for it, so the build could pass. I ran `npm test` myself afterwards and
-all 3 tests still passed.
+**Follow-ups:**
 
-### Prompts 15–17: Making the page look like the design
+- ⚠️ The agent changed my test file without being asked, so the build could pass. I ran `npm test` myself to check that the tests still worked.
+- The page did not look like the design. I asked the agent to show the whole image and put the quantity selector and button on one row.
+- ⚠️ This gave grey areas next to the image, and when I asked for a portrait box the image became much too big. Fixed by giving a maximum width. Lesson: a layout prompt must say the size, not only the shape.
+- Added 2 integration tests for `getProductById()`. 5 tests pass.
 
-The page did not look like the Figma design. The image was zoomed in on
-the label, and the quantity selector and button were not on one row.
+## PRODUCTS-05 – Homepage (2026-12-03)
 
-```
-The product page should look more like the attached Figma design.
+Not in anyone's tickets, but required by PRD.md 5.1. I took it after asking the group. Before starting I removed file copies ending in " 2" that iCloud had made (`git clean -fd`), so they were never committed.
 
-1. Show the whole candle image without cropping it. Use object-fit: contain, so the full image is visible.
-2. Put the quantity selector (− 1 +) and the ADD TO CART button next to each other on one row, like in the design.
-3. Make the name and the price large and in capital letters, like "SOFT MORNING" and "159 KR".
-4. Keep the category, the description and the stock, because docs/PRD.md requires them, but make them small and quiet, so the page still looks like the design.
-
-Only change the files for the product page. Do not change other group members' files.
-```
-
-**What went wrong:** The image is portrait but the box was landscape, so
-there were grey areas on both sides. I asked the agent to make the box the
-same shape as the image:
+Kept short, as my teacher recommended:
 
 ```
-On the product page, the image box is wider than the image, so there are grey empty areas on the left and right.
-Make the image box the same shape as the image (portrait, aspect ratio 2:3), so the image fills the whole box. Remove the grey background. Keep everything else the same.
+Build PRODUCTS-05: the homepage in app/page.tsx, following docs/PRD.md 5.1 and the attached Figma design.
+Reuse AuthHeader, ProductCard and getProducts(). Use public/images/hero.png for the welcome section, with a SHOP NOW link to /products. Add a shared Footer component.
+Keep the existing cart link, the "My profile" link and the logout button. Only change app/page.tsx and add new files.
 ```
 
-**What went wrong:** Now the image filled the whole left half of the
-screen and was much too big, because my prompt did not say how big it
-could be. I fixed it with a maximum size:
+**Result:** A homepage with the header, a welcome section, the products and a footer.
 
-```
-The product image is now much too big. Make it smaller:
-1. The image can be at most 440px wide, with the same portrait shape (2:3).
-2. Put the image and the text next to each other, centered vertically, with space between them, like in the Figma design.
-3. The whole page content should be centered and at most 1100px wide.
-4. On a phone, show the image on top (full width) and the text below.
-Keep everything else the same.
-```
+**Follow-ups:**
 
-**Result:** The page now looks like the design, with the whole candle
-visible and the text next to it.
-
-**What I learned:** A prompt about layout has to say how big things may
-be, not only what shape they should have.
-
-### Prompt 18: Integration tests for PRODUCTS-04
-
-```
-Add integration tests for PRODUCTS-04 in tests/products.test.ts. Use the same setup as the existing tests.
-
-1. Test that getProductById() with the id of Soft Morning (20000000-0000-4000-8000-000000000002) returns Soft Morning, with the category Floral, a price and a stock.
-2. Test that getProductById() with an id that does not exist returns nothing, so the page can show 404.
-
-Do not change any other files. Run npm test and explain in simple words what the new tests check.
-```
-
-**Result:** `npm test` passes with 5 tests.
-
-**Note for the group:** CART in components/AuthHeader.tsx is not a link,
-so you cannot click to the cart from the header. That is Mohammed's file,
-so I told him instead of changing it.
+- ⚠️ The Figma image was not attached, so the agent looked at a group member's image instead. I attached the right one.
+- ⚠️ The build failed because of iCloud copies in `.next`. Fixed with `rm -rf .next`.
+- The welcome section did not match the design (zoomed image and a big slogan). I asked the agent to follow the design.
+- Added an integration test. 6 tests pass.

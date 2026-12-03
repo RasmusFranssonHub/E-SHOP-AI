@@ -1,0 +1,238 @@
+.home {
+  min-height: 100vh;
+  background: #fff;
+  color: #1a1a1a;
+  font-family: var(--font-inter), Arial, sans-serif;
+}
+
+.home :global(.auth-header) {
+  gap: 1rem;
+}
+
+.home :global(.auth-header__brand) {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.accountLinks {
+  display: flex;
+  max-width: 1200px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.5rem, 5.8vw, 5rem) 1rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.accountLinks a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.accountLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.accountLinks :global(button) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.authError {
+  margin: 0;
+  color: #8a3026;
+  text-transform: none;
+}
+
+.main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero {
+  position: relative;
+  width: calc(100% - clamp(1.5rem, 3vw, 3rem));
+  max-width: 1440px;
+  aspect-ratio: 2836 / 1598;
+  margin: clamp(0.75rem, 2vw, 1.5rem) auto;
+  overflow: hidden;
+}
+
+.heroImage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+
+.heroPhoto {
+  object-fit: contain;
+  object-position: center;
+}
+
+.heroContent {
+  position: absolute;
+  z-index: 1;
+  bottom: clamp(1.5rem, 5vw, 4rem);
+  left: clamp(1.5rem, 5vw, 4rem);
+  color: #fff;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+.hero h1 {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(2.75rem, 5.5vw, 5rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.shopNow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.25rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid #fff;
+  background: transparent;
+  color: #fff;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.shopNow:hover {
+  background: rgb(255 255 255 / 12%);
+}
+
+.featured {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.5rem, 5vw, 4rem);
+}
+
+.featuredHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.featuredHeading .eyebrow {
+  margin-bottom: 0.5rem;
+  color: #777;
+}
+
+.featuredHeading h2 {
+  margin: 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.viewAll {
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  font-size: 0.8rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.empty {
+  margin: 0;
+  color: #666;
+}
+
+@media (max-width: 700px) {
+  .home :global(.auth-header) {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem;
+    position: relative;
+    justify-content: space-between;
+  }
+
+  .home :global(.auth-header__shop),
+  .home :global(.auth-header__navigation) {
+    font-size: 0.625rem;
+  }
+
+  .home :global(.auth-header__brand) {
+    position: absolute;
+    left: 50%;
+    font-size: clamp(1.15rem, 4vw, 1.4rem);
+    transform: translateX(-50%);
+  }
+
+  .home :global(.auth-header__navigation) {
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .accountLinks {
+    gap: 1rem;
+    padding-inline: 1rem;
+  }
+
+  .heroContent {
+    bottom: 1rem;
+    left: 1rem;
+  }
+
+  .heroContent .eyebrow {
+    margin-bottom: 0.25rem;
+    font-size: 0.6rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+
+  .shopNow {
+    margin-top: 0.75rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.65rem;
+  }
+
+  .featured {
+    padding: 3.5rem 1rem;
+  }
+
+  .featuredHeading {
+    align-items: flex-start;
+  }
+
+  .viewAll {
+    margin-top: 1.5rem;
+    font-size: 0.7rem;
+  }
+
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.75rem;
+  }
+}
