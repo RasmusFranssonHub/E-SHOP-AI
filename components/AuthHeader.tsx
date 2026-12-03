@@ -1,6 +1,13 @@
 import Link from "next/link";
+import { createClient } from "../lib/supabase/server";
+import CartLink from "./CartLink";
+import LogoutButton from "./LogoutButton";
 
-export default function AuthHeader() {
+export default async function AuthHeader() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims.sub);
+
   return (
     <header className="auth-header">
       <Link className="auth-header__shop" href="/">
@@ -12,8 +19,9 @@ export default function AuthHeader() {
       </Link>
 
       <nav className="auth-header__navigation" aria-label="Main navigation">
-        <Link href="/login">ACCOUNT</Link>
-        <span>CART</span>
+        {signedIn && <Link href="/profile">ACCOUNT</Link>}
+        <CartLink />
+        {signedIn ? <LogoutButton /> : <Link href="/login">LOG IN</Link>}
       </nav>
     </header>
   );

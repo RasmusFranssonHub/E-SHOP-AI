@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import AuthHeader from "../../components/AuthHeader";
+
 import { createClient } from "../../lib/supabase/client";
 
 export default function LoginPage() {
@@ -31,7 +31,8 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.push(next === "checkout" ? "/checkout" : next === "orders" ? "/profile/orders" : next === "profile" ? "/profile" : "/");
       router.refresh();
     } catch (error) {
       console.error("Login request failed.", error);
@@ -43,7 +44,7 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page">
-      <AuthHeader />
+
 
       <main className="auth-content">
         <h1>Log in to your account</h1>

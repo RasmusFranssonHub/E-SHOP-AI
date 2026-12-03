@@ -15,7 +15,7 @@ type ProfileUpdate = {
   postalCode: string;
 };
 
-async function getVerifiedUser() {
+export async function getVerifiedUser() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
 

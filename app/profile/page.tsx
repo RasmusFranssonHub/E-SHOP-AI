@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import AuthHeader from "../../components/AuthHeader";
+import AccountLayout from "./account-layout";
 import { getCurrentProfile } from "../../lib/profile";
 import ProfileForm from "./ProfileForm";
 
@@ -8,14 +7,11 @@ export default async function ProfilePage() {
   const profile = await getCurrentProfile();
 
   if (!profile) {
-    redirect("/login");
+    redirect("/login?next=profile");
   }
 
   return (
-    <div className="auth-page">
-      <AuthHeader />
-
-      <main className="auth-content">
+    <AccountLayout active="profile">
         <h1>My profile</h1>
 
         <section className="profile-section" aria-labelledby="personal-details">
@@ -47,15 +43,6 @@ export default async function ProfilePage() {
           />
         </section>
 
-        <section className="profile-section" aria-labelledby="order-history">
-          <h2 id="order-history">Order history</h2>
-          <p>Order history is not available yet.</p>
-        </section>
-
-        <p className="auth-footer">
-          <Link href="/">Back to shop</Link>
-        </p>
-      </main>
-    </div>
+    </AccountLayout>
   );
 }

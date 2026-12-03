@@ -1,3 +1,4 @@
+import AuthHeader from "../components/AuthHeader";
 import type { ReactNode } from "react";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
@@ -19,6 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${cormorantGaramond.variable}`}>
+        <AuthHeader />
         {children}
       </body>
     </html>
