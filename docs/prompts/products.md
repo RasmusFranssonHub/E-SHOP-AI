@@ -210,3 +210,44 @@ connection).
 Next.js does not read .env.local when NODE_ENV is "test", so the tests
 could not find DATABASE_URL. The agent solved it by loading Next's env
 loader in development mode in the test setup.
+
+## 2026-12-03 – PRODUCTS-02/03: Match the style of the rest of the shop
+
+After merging main into my branch, I saw that my catalog page had a cream
+background and Arial, while the login and cart pages had a white
+background, Inter and Cormorant Garamond. The shop did not look like one
+shop.
+
+### Prompt 11
+
+```
+Make the /products page look like the rest of the shop, so it matches the cart and login pages.
+
+1. White background, like the cart page (app/cart/orders.module.css) and the login page.
+2. Use the same fonts as the others: Inter for text (var(--font-inter)) and Cormorant Garamond for headings (var(--font-cormorant)). They are set up in app/layout.tsx.
+3. Use the same text color as the others (#1a1a1a).
+4. Only change app/products/page.module.css and components/ProductCard.module.css. Do not change globals.css or other group members' files.
+```
+
+**Result:** The catalog now has a white background and the same fonts and
+colors as the other pages.
+
+### Prompt 12
+
+```
+Add the existing header from components/AuthHeader.tsx at the top of the /products page, like it is used on app/login/page.tsx. Do not change AuthHeader.tsx or any other group member's files.
+```
+
+**What went wrong:** The header was added, but the text was invisible. It
+was white on a white background, because the header gets its color from
+the page around it. I noticed it because the mouse showed a link where I
+could not see any text.
+
+### Prompt 13
+
+```
+The header is there but the text is invisible, probably white on white. Make the header text visible with the color #1a1a1a and the same fonts as on the login page. Only change files in app/products. Do not change AuthHeader.tsx or globals.css.
+```
+
+**Result:** The header with SHOP, SOLÉ Studio, ACCOUNT and CART is now
+visible on the catalog page.
