@@ -8,14 +8,14 @@ let closeDatabase: (() => Promise<void>) | undefined;
 
 beforeAll(async () => {
   const originalNodeEnv = process.env.NODE_ENV;
-  process.env.NODE_ENV = "development";
+  Reflect.set(process.env, "NODE_ENV", "development");
   try {
     loadEnvConfig(process.cwd(), true);
   } finally {
     if (originalNodeEnv === undefined) {
-      delete process.env.NODE_ENV;
+      Reflect.deleteProperty(process.env, "NODE_ENV");
     } else {
-      process.env.NODE_ENV = originalNodeEnv;
+      Reflect.set(process.env, "NODE_ENV", originalNodeEnv);
     }
   }
 
@@ -68,6 +68,34 @@ describe("product database integration", () => {
         "Calm Evening",
         "Soft Morning",
       ]);
+    },
+    30_000,
+  );
+
+  it(
+    "gets Soft Morning details with its category, price, and stock",
+    async () => {
+      const product = await productsApi.getProductById(
+        "20000000-0000-4000-8000-000000000002",
+      );
+
+      expect(product).not.toBeNull();
+      expect(product?.name).toBe("Soft Morning");
+      expect(product?.category_name).toBe("Floral");
+      expect(product?.price).toBeTruthy();
+      expect(product?.stock).toBe(20);
+    },
+    30_000,
+  );
+
+  it(
+    "returns nothing when a product ID does not exist",
+    async () => {
+      const product = await productsApi.getProductById(
+        "f0000000-0000-4000-8000-000000000001",
+      );
+
+      expect(product).toBeNull();
     },
     30_000,
   );
