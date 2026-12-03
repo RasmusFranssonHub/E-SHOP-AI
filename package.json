@@ -24,6 +24,8 @@
   },
   "homepage": "https://github.com/RasmusFranssonHub/E-SHOP-AI#readme",
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.4.6",
     "postgres": "^4.2.0",
     "react": "^19.3.1",

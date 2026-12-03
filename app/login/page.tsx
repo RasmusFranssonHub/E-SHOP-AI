@@ -1,40 +1,113 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import AuthHeader from "../../components/AuthHeader";
+import { createClient } from "../../lib/supabase/client";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setErrorMessage("");
+    setLoading(true);
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) {
+        setErrorMessage("Kunde inte logga in. Kontrollera din e-post och ditt lösenord.");
+        return;
+      }
+
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Login request failed.", error);
+      setErrorMessage("Något gick fel. Försök igen.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <main>
-      <h1>Logga in</h1>
-      <p>Inloggningen är inte aktiverad ännu.</p>
+    <div className="auth-page">
+      <AuthHeader />
 
-      <form>
-        <fieldset disabled>
-          <legend>Inloggningsuppgifter</legend>
+      <main className="auth-content">
+        <h1>Log in to your account</h1>
 
-          <p>
-            <label htmlFor="email">E-postadress</label>
-            <br />
-            <input id="email" name="email" type="email" autoComplete="email" required />
-          </p>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <fieldset disabled={loading}>
+            <div className="auth-field">
+              <label htmlFor="login-email">Email</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </div>
 
-          <p>
-            <label htmlFor="password">Lösenord</label>
-            <br />
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </p>
+            <div className="auth-field">
+              <label htmlFor="login-password">Password</label>
+              <div className="auth-input-wrap">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
+                <span className="auth-password-toggle" aria-hidden="true">
+                  <Image
+                    src="/icons/eye-open.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                  />
+                </span>
+              </div>
+            </div>
 
-          <button type="submit">Logga in</button>
-        </fieldset>
-      </form>
+            <button className="auth-submit" type="submit">
+              <span>{loading ? "LOGGING IN..." : "LOG IN"}</span>
+              <Image
+                src="/icons/arrow-right.svg"
+                alt=""
+                width={44}
+                height={22}
+              />
+            </button>
+          </fieldset>
+          {errorMessage && (
+            <p className="auth-status" role="alert">
+              {errorMessage}
+            </p>
+          )}
+        </form>
 
-      <p>
-        Har du inget konto? <Link href="/register">Skapa konto</Link>
-      </p>
-    </main>
+        <p className="auth-footer">
+          <span>Don&apos;t have an account?</span>
+          <Link href="/register">Register here!</Link>
+        </p>
+      </main>
+    </div>
   );
 }
