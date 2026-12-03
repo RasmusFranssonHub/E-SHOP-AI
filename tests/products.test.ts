@@ -1,0 +1,74 @@
+import { loadEnvConfig } from "@next/env";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+let productsApi: typeof import("../lib/products");
+let closeDatabase: (() => Promise<void>) | undefined;
+
+beforeAll(async () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = "development";
+  try {
+    loadEnvConfig(process.cwd(), true);
+  } finally {
+    if (originalNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+  }
+
+  const { sql } = await import("../lib/db");
+  closeDatabase = () => sql.end({ timeout: 5 });
+  productsApi = await import("../lib/products");
+}, 30_000);
+
+afterAll(async () => {
+  await closeDatabase?.();
+});
+
+describe("product database integration", () => {
+  it(
+    "gets all four products with a name, price, and image URL",
+    async () => {
+      const products = await productsApi.getProducts();
+
+      expect(products).toHaveLength(4);
+      for (const product of products) {
+        expect(product.name.trim()).not.toBe("");
+        expect(product.price).toBeTruthy();
+        expect(product.image_url.trim()).not.toBe("");
+      }
+    },
+    30_000,
+  );
+
+  it(
+    "gets the Floral, Sweet, and Woody categories",
+    async () => {
+      const categories = await productsApi.getCategories();
+
+      expect(categories.map((category) => category.name)).toEqual([
+        "Floral",
+        "Sweet",
+        "Woody",
+      ]);
+    },
+    30_000,
+  );
+
+  it(
+    "gets only the two Floral products when filtering by category",
+    async () => {
+      const products = await productsApi.getProducts("Floral");
+
+      expect(products).toHaveLength(2);
+      expect(products.map((product) => product.name).sort()).toEqual([
+        "Calm Evening",
+        "Soft Morning",
+      ]);
+    },
+    30_000,
+  );
+});

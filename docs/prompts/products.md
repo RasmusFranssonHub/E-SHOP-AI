@@ -77,3 +77,177 @@ are only used on the server. `server-only` stops lib/db.ts from being
 imported into browser code. DATABASE_URL has no NEXT_PUBLIC* prefix, so
 Next.js never sends it to the browser. The browser only gets the
 finished HTML list.
+
+## 2026-12-01 – PRODUCTS-01 (update): Seed products from the Figma design
+
+The products in the database did not match our Figma design, which has
+four candles with real photos and prices in Swedish kronor. I exported the
+four candle images from Figma and saved them in public/images/products/.
+
+### Prompt 5
+
+```
+Update the seed data in db/setup.sql to match our Figma design. Replace the 8 products with these 4, and reuse the first 4 product ids (20000000-0000-4000-8000-000000000001 to ...000000000004):
+
+- Vanilla Glow, category Sweet, price 149.00, image_url /images/products/vanilla-glow.png
+- Soft Morning, category Floral, price 159.00, image_url /images/products/soft-morning.png
+- Calm Evening, category Floral, price 149.00, image_url /images/products/calm-evening.png
+- Amber Woods, category Woody, price 169.00, image_url /images/products/amber-woods.png
+
+Write a short one-sentence description for each product and give each a stock of 20. The prices are in Swedish kronor. Do not change anything else in the file.
+```
+
+**Result:** Replaced the 8 products with the 4 from the design (+4 −8
+lines). No other changes. Ran setup.sql in Supabase and deleted the old
+products with a one-time SQL statement. Table Editor shows 4 products.
+
+## 2026-12-01 – PRODUCTS-02: Product catalog
+
+### Prompt 6
+
+I attached an export of the Produktkatalog frame from Figma.
+
+```
+This is ticket PRODUCTS-02: Product catalog. Follow AGENTS.md.
+The attached image shows how the page should look.
+
+1. Make a function that gets all products from the database. Put it in lib/products.ts and use lib/db.ts.
+2. Make a function that shows prices as Swedish kronor, like "149 kr". Put it in lib/format.ts.
+3. Make a page at /products that shows all products in a grid, like the image: 4 per row on a computer, 2 per row on a phone.
+4. Each product card shows the image, the name in capital letters, a short description and the price. Put the card in components/ProductCard.tsx.
+5. The images are in public/images/products/.
+6. Clicking a card goes to /products/[id]. It is OK if that page does not exist yet.
+7. If there are no products, show a short message.
+
+Do not make a header or menu. Do not change the database or lib/db.ts.
+When you are done, run npm run build and explain in simple words which files run on the server and which run in the browser.
+```
+
+**Result:** The page /products shows the 4 candles with images, names in
+capital letters, descriptions and prices like "149 kr".
+
+**What went wrong:** The agent wanted to start a second dev server, but
+mine was already running, so I skipped it. The grid goes all the way to
+the edges of the screen, so the cards are bigger than in the design. I
+will fix that later.
+
+## 2026-12-01 – PRODUCTS-03: Category filtering
+
+### Prompt 7
+
+```
+This is ticket PRODUCTS-03: Category filtering. Follow AGENTS.md and docs/PRD.md section 5.2.
+
+1. Add a function getCategories() in lib/products.ts that gets all categories from the database.
+2. Change getProducts() so it can get only the products in one category.
+3. On the /products page, show a row of category buttons above the products: "All" first, then one button per category.
+4. Use the address to remember the category, like /products?category=Woody. Clicking a button changes the address.
+5. Clicking "All" shows all products again.
+6. Show which button is selected, for example with a line under it.
+7. Keep the page a Server Component. The filter should work without client-side JavaScript.
+
+Keep the same style as the product cards. Do not change the database or lib/db.ts.
+When you are done, run npm run build and explain in simple words how the filter works.
+```
+
+**Result:** The filter works. Floral shows 2 candles, Sweet 1, Woody 1, and
+"All" shows all 4. The category is saved in the address, for example
+/products?category=Floral.
+
+**What went wrong:** When I read docs/PRD.md section 5.2, I saw that the
+button should be called "All Products", not "All". The prompt was wrong,
+so I fixed it with Prompt 8.
+
+### Prompt 8
+
+```
+In docs/PRD.md the button is called "All Products", not "All". Rename the button to "All Products". Change nothing else.
+```
+
+**Result:** The button is now called "All Products".
+
+### Prompt 9
+
+```
+When a category has fewer than 4 products, the cards are on the left side. Center the cards on the page instead, but keep the same card size. Change nothing else.
+```
+
+**Result:** When a category has 1 or 2 candles, the cards are now in the
+middle of the page.
+
+## 2026-12-01 – Integration tests for PRODUCTS-01, 02 and 03
+
+The group agreed to use Vitest.
+
+### Prompt 10
+
+```
+Add integration tests for my tickets PRODUCTS-01, PRODUCTS-02 and PRODUCTS-03. Use Vitest. Follow AGENTS.md.
+
+1. Install Vitest and make "npm test" run the tests.
+2. Put the tests in tests/products.test.ts.
+3. Test that getProducts() gets the 4 products from our real Supabase database, and that every product has a name, a price and an image_url.
+4. Test that getCategories() gets the 3 categories: Floral, Sweet and Woody.
+5. Test that getProducts() with the category "Floral" only gives back the 2 Floral products.
+6. The tests need DATABASE_URL from .env.local.
+7. lib/db.ts imports "server-only", which does not work in tests. Mock it in the test setup.
+8. Close the database connection after the tests, so the test run finishes.
+
+Do not change any other files. Run npm test and explain in simple words what each test checks.
+```
+
+**Result:** `npm test` passes with 3 tests:
+
+1. The database returns 4 products, each with a name, price and image URL.
+2. The categories are Floral, Sweet and Woody.
+3. Filtering by Floral returns only Calm Evening and Soft Morning.
+
+The tests use the real Supabase database through lib/db.ts, so they also
+cover PRODUCTS-01 (database and seed data) and SHARED-03 (the shared
+connection).
+
+**What I noticed:** The agent found a problem that was not in my prompt.
+Next.js does not read .env.local when NODE_ENV is "test", so the tests
+could not find DATABASE_URL. The agent solved it by loading Next's env
+loader in development mode in the test setup.
+
+## 2026-12-03 – PRODUCTS-02/03: Match the style of the rest of the shop
+
+After merging main into my branch, I saw that my catalog page had a cream
+background and Arial, while the login and cart pages had a white
+background, Inter and Cormorant Garamond. The shop did not look like one
+shop.
+
+### Prompt 11
+
+```
+Make the /products page look like the rest of the shop, so it matches the cart and login pages.
+
+1. White background, like the cart page (app/cart/orders.module.css) and the login page.
+2. Use the same fonts as the others: Inter for text (var(--font-inter)) and Cormorant Garamond for headings (var(--font-cormorant)). They are set up in app/layout.tsx.
+3. Use the same text color as the others (#1a1a1a).
+4. Only change app/products/page.module.css and components/ProductCard.module.css. Do not change globals.css or other group members' files.
+```
+
+**Result:** The catalog now has a white background and the same fonts and
+colors as the other pages.
+
+### Prompt 12
+
+```
+Add the existing header from components/AuthHeader.tsx at the top of the /products page, like it is used on app/login/page.tsx. Do not change AuthHeader.tsx or any other group member's files.
+```
+
+**What went wrong:** The header was added, but the text was invisible. It
+was white on a white background, because the header gets its color from
+the page around it. I noticed it because the mouse showed a link where I
+could not see any text.
+
+### Prompt 13
+
+```
+The header is there but the text is invisible, probably white on white. Make the header text visible with the color #1a1a1a and the same fonts as on the login page. Only change files in app/products. Do not change AuthHeader.tsx or globals.css.
+```
+
+**Result:** The header with SHOP, SOLÉ Studio, ACCOUNT and CART is now
+visible on the catalog page.
