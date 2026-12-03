@@ -13,12 +13,41 @@ export type Product = {
   image_url: string;
 };
 
+export type ProductDetails = Product & {
+  category_name: string;
+  stock: number;
+};
+
 export async function getCategories(): Promise<Category[]> {
   return sql<Category[]>`
     SELECT id, name
     FROM public.categories
     ORDER BY name ASC
   `;
+}
+
+export async function getProductById(id: string): Promise<ProductDetails | null> {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+    return null;
+  }
+
+  const [product] = await sql<ProductDetails[]>`
+    SELECT
+      products.id,
+      products.name,
+      products.description,
+      products.price,
+      products.image_url,
+      products.stock,
+      categories.name AS category_name
+    FROM public.products
+    JOIN public.categories ON public.categories.id = products.category_id
+    WHERE products.id = ${id}
+      AND products.is_active = TRUE
+    LIMIT 1
+  `;
+
+  return product ?? null;
 }
 
 export async function getProducts(categoryName?: string): Promise<Product[]> {
