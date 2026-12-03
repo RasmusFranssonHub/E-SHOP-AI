@@ -1,0 +1,57 @@
+.footer {
+  border-top: 1px solid #e8e4e0;
+  background: #f7f3eb;
+  color: #49382f;
+}
+
+.content {
+  display: flex;
+  max-width: 1200px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin: 0 auto;
+  padding: 2.5rem clamp(1.5rem, 5vw, 4rem);
+}
+
+.brand {
+  color: inherit;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.75rem;
+  text-decoration: none;
+}
+
+.slogan {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+}
+
+.links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.links a {
+  color: inherit;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.copyright {
+  margin: 0;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 600px) {
+  .content {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 2rem 1rem;
+  }
+}
