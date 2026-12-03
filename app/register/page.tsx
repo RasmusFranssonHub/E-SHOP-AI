@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import AuthHeader from "../../components/AuthHeader";
+
 import { createClient } from "../../lib/supabase/client";
 
 export default function RegisterPage() {
@@ -62,7 +62,7 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-page">
-      <AuthHeader />
+
 
       <main className="auth-content">
         <h1>Create your account</h1>

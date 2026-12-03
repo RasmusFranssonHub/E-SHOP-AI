@@ -1,4 +1,4 @@
-import AuthHeader from "../../components/AuthHeader";
+
 import { ProductCard } from "../../components/ProductCard";
 import { getCategories, getProducts } from "../../lib/products";
 
@@ -26,7 +26,7 @@ export default async function ProductsPage({
 
   return (
     <>
-      <AuthHeader />
+
       <main className={styles.catalog}>
         <nav className={styles.categories} aria-label="Product categories">
           <a

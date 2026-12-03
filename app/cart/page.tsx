@@ -13,11 +13,6 @@ export default function CartPage() {
 
   return (
     <main className={styles.page}>
-      <nav className={styles.nav} aria-label="Butik">
-        <Link href="/">SHOP</Link>
-        <Link href="/" className={styles.brand}>SOLÉ Studio</Link>
-        <div><Link href="/login">ACCOUNT</Link> <Link href="/cart" aria-current="page">CART</Link></div>
-      </nav>
       <section className={styles.content}>
         <h1>DIN VARUKORG</h1>
         {cart.length === 0 ? <p>Din varukorg är tom.</p> : (

@@ -34,9 +34,9 @@ export default function LogoutButton() {
   }
 
   return (
-    <div>
+    <div className="auth-header__logout">
       <button type="button" onClick={handleLogout} disabled={loading}>
-        {loading ? "Loggar ut..." : "Logga ut"}
+        {loading ? "LOGGING OUT…" : "LOG OUT"}
       </button>
       {errorMessage && <p role="alert">{errorMessage}</p>}
     </div>

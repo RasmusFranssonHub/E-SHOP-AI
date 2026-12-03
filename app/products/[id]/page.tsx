@@ -2,7 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 
 import AddToCartForm from "../../../components/AddToCartForm";
-import AuthHeader from "../../../components/AuthHeader";
+
 import { formatPrice } from "../../../lib/format";
 import { getProductById } from "../../../lib/products";
 import catalogStyles from "../page.module.css";
@@ -27,7 +27,7 @@ export default async function ProductDetailsPage({
 
   return (
     <>
-      <AuthHeader />
+
       <main className={`${catalogStyles.catalog} ${styles.page}`}>
         <article className={styles.product}>
           <div className={styles.imageWrapper}>
