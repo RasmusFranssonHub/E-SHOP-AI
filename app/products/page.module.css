@@ -1,8 +1,33 @@
 .catalog {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 1200px;
+  min-height: 100vh;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 4rem;
+  color: #1a1a1a;
+  font-family: var(--font-inter);
+}
+
+.catalog::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: #fff;
+  content: "";
+  pointer-events: none;
+}
+
+:global(.auth-header) {
+  position: relative;
+  z-index: 1;
+  color: #1a1a1a;
+  font-family: var(--font-inter), Arial, sans-serif;
+}
+
+:global(.auth-header__brand) {
+  font-family: var(--font-cormorant), Georgia, serif;
 }
 
 .categories {
