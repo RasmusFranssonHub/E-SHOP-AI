@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import PasswordInput from "../../components/PasswordInput";
 import { createClient } from "../../lib/supabase/client";
 
 export default function LoginPage() {
@@ -66,25 +67,14 @@ export default function LoginPage() {
 
             <div className="auth-field">
               <label htmlFor="login-password">Password</label>
-              <div className="auth-input-wrap">
-                <input
-                  id="login-password"
-                  name="password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  required
-                />
-                <span className="auth-password-toggle" aria-hidden="true">
-                  <Image
-                    src="/icons/eye-open.svg"
-                    alt=""
-                    width={24}
-                    height={24}
-                  />
-                </span>
-              </div>
+              <PasswordInput
+                id="login-password"
+                name="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
             </div>
 
             <button className="auth-submit" type="submit">

@@ -165,6 +165,10 @@ main {
   -webkit-text-fill-color: var(--color-charcoal);
 }
 
+.auth-input-wrap input {
+  padding-right: 48px;
+}
+
 .auth-password-toggle {
   position: absolute;
   top: 50%;
@@ -177,6 +181,7 @@ main {
   transform: translateY(-50%);
   border: 0;
   background: transparent;
+  cursor: pointer;
 }
 
 .auth-password-toggle img {

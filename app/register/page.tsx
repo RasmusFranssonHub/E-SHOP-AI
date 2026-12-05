@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import PasswordInput from "../../components/PasswordInput";
 import { createClient } from "../../lib/supabase/client";
 
 export default function RegisterPage() {
@@ -96,26 +97,15 @@ export default function RegisterPage() {
 
             <div className="auth-field">
               <label htmlFor="register-password">Password</label>
-              <div className="auth-input-wrap">
-                <input
-                  id="register-password"
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  minLength={6}
-                  required
-                />
-                <span className="auth-password-toggle" aria-hidden="true">
-                  <Image
-                    src="/icons/eye-open.svg"
-                    alt=""
-                    width={24}
-                    height={24}
-                  />
-                </span>
-              </div>
+              <PasswordInput
+                id="register-password"
+                name="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                minLength={6}
+                required
+              />
             </div>
 
             <button className="auth-submit" type="submit">
