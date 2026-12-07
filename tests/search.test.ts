@@ -73,11 +73,23 @@ describe("Algolia product integration", () => {
       query: "floral",
       page: 1,
       hitsPerPage: 2,
-      filters: "is_active:true",
     });
     expect(new Headers(request?.headers).get("x-algolia-api-key")).toBe(
       "search-secret",
     );
+  });
+
+  it("searches normally for an empty query without an unconfigured facet filter", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      jsonResponse({ hits: [], page: 0, nbPages: 2, nbHits: 4 }),
+    );
+
+    await searchProducts("");
+    const [, request] = vi.mocked(fetch).mock.calls[0];
+    const payload = JSON.parse(String(request?.body));
+
+    expect(payload).toMatchObject({ query: "", hitsPerPage: 2, page: 0 });
+    expect(payload).not.toHaveProperty("filters");
   });
 
   it("sends every database product to the index using the write key", async () => {
