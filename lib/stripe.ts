@@ -2,7 +2,7 @@ import "server-only";
 
 import Stripe from "stripe";
 import { sql } from "./db";
-import { OrderError } from "./orders";
+import { getOwnedStripeOrder, OrderError } from "./orders";
 import { getVerifiedUser } from "./profile";
 
 type PendingOrder = {
@@ -83,6 +83,9 @@ export async function createCheckoutSession(orderId: string) {
       const successUrl = new URL("/checkout/return", appUrl);
       successUrl.searchParams.set("order", order.id);
 
+      const cancelUrl = new URL("/checkout/cancel", appUrl);
+      cancelUrl.searchParams.set("order", order.id);
+
       try {
         session = await stripe.checkout.sessions.create({
           mode: "payment",
@@ -92,7 +95,7 @@ export async function createCheckoutSession(orderId: string) {
           metadata: { order_id: order.id },
           client_reference_id: order.id,
           success_url: successUrl.toString(),
-          cancel_url: new URL("/checkout", appUrl).toString(),
+          cancel_url: cancelUrl.toString(),
           // Stable across retries, with room for Stripe's 30 minute minimum.
           expires_at: reservation.requested_expiry,
           line_items: items.map((item) => ({
@@ -162,4 +165,28 @@ export async function createCheckoutSession(orderId: string) {
 
   if ("rejected" in result) throw new CheckoutSessionRejected("Stripe avvisade betalningssessionen. Starta en ny beställning.");
   return result;
+}
+
+
+export async function expireOwnedCheckoutSession(orderId: string) {
+  const user = await getVerifiedUser();
+  if (!user) throw new OrderError("Logga in igen för att avbryta betalningen.");
+  const order = await getOwnedStripeOrder(user.userId, orderId);
+  if (!order || order.status === "paid") throw new OrderError("Betalningen kan inte avbrytas.");
+  if (order.status === "cancelled") return;
+
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key || !/^(sk|rk)_test_/.test(key)) throw new Error("A Stripe test key is required.");
+
+  const stripe = new Stripe(key, { timeout: 5000, maxNetworkRetries: 1 });
+  const session = await stripe.checkout.sessions.retrieve(order.stripe_checkout_session_id);
+  if (session.livemode || session.metadata?.order_id !== order.id || session.payment_status !== "unpaid") {
+    throw new OrderError("Betalningen kan inte avbrytas.");
+  }
+  if (session.status === "open") {
+    await stripe.checkout.sessions.expire(session.id);
+  } else if (session.status !== "expired") {
+    throw new OrderError("Betalningen kan inte avbrytas.");
+  }
+  // Release stock only when the verified expiry webhook arrives.
 }

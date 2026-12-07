@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { confirmStripePayment } from "../../../../lib/orders";
+import { confirmStripePayment, releaseExpiredStripeOrder } from "../../../../lib/orders";
 
 export const runtime = "nodejs";
 
@@ -23,6 +23,21 @@ export async function POST(request: Request) {
   }
 
   if (event.livemode) return new Response("Only Stripe test events are accepted.", { status: 400 });
+  if (event.type === "checkout.session.expired") {
+    const session = event.data.object;
+    const orderId = session.metadata?.order_id;
+    if (!session.livemode && session.mode === "payment" && session.status === "expired" &&
+        session.payment_status === "unpaid" && orderId) {
+      try {
+        await releaseExpiredStripeOrder(orderId, session.id);
+      } catch {
+        console.error("Could not release expired Stripe order.", event.id);
+        return new Response("Expiry processing failed.", { status: 500 });
+      }
+    }
+    return new Response(null, { status: 200 });
+  }
+
   if (event.type !== "checkout.session.completed") return new Response(null, { status: 200 });
 
   const session = event.data.object;

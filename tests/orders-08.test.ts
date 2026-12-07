@@ -98,3 +98,34 @@ describe("ORDERS-08", () => {
     }
   });
 });
+
+
+describe("ORDERS-09", () => {
+  function expiryEvent(paymentStatus = "unpaid") {
+    const original = checkoutEvent({ status: "expired", payment_status: paymentStatus });
+    const payload = original.payload.replace("checkout.session.completed", "checkout.session.expired");
+    return { payload, signature: stripe.webhooks.generateTestHeaderString({ payload, secret }) };
+  }
+
+  it("cancels the matching pending order and releases its reservations without changing stock", async () => {
+    query.mockResolvedValueOnce([{ id: orderId }]).mockResolvedValueOnce([]);
+    expect((await POST(request(expiryEvent()))).status).toBe(200);
+    expect(query.mock.calls[0].slice(1)).toEqual([orderId, "cs_test_example"]);
+    expect(statements()[0]).toContain("AND status = 'pending'");
+    expect(statements()[1]).toContain("SET status = 'released'");
+    expect(statements().some((sql) => sql.includes("UPDATE public.products"))).toBe(false);
+  });
+
+  it("leaves paid orders, mismatches and previously cancelled orders untouched", async () => {
+    query.mockResolvedValueOnce([]);
+    expect((await POST(request(expiryEvent()))).status).toBe(200);
+    expect(statements()).toHaveLength(1);
+  });
+
+  it("does not handle an expiry with an unverified signature or confirmed payment", async () => {
+    const event = expiryEvent();
+    expect((await POST(request({ ...event, signature: "invalid" }))).status).toBe(400);
+    expect((await POST(request(expiryEvent("paid")))).status).toBe(200);
+    expect(begin).not.toHaveBeenCalled();
+  });
+});

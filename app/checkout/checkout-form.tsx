@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { beginStripeCheckout } from "./actions";
-import { useCart } from "../cart/cart-store";
+import { rememberCheckout, useCart } from "../cart/cart-store";
 import ProductThumbnail from "../cart/product-thumbnail";
 import styles from "../cart/orders.module.css";
 
@@ -46,6 +46,7 @@ export default function CheckoutForm({ profile }: { profile: Profile }) {
         return;
       }
 
+      rememberCheckout(requestId.current);
       setPaymentUrl(url.href);
       window.location.assign(url.href);
     } catch {

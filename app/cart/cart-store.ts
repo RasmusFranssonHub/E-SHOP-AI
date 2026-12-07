@@ -17,13 +17,19 @@ const empty: CartLine[] = [];
 const changed = "sole-studio-cart-changed";
 let lastRaw: string | null | undefined;
 let lastLines = empty;
+let pendingCheckouts: string[] = [];
 
 function readCart() {
   const raw = localStorage.getItem(key);
   if (raw === lastRaw) return lastLines;
   lastRaw = raw;
   try {
-    const parsed: unknown = JSON.parse(raw ?? "[]");
+    // Existing carts were stored as a plain array.
+    const stored = JSON.parse(raw ?? "[]");
+    const parsed: unknown = Array.isArray(stored) ? stored : stored?.lines;
+    pendingCheckouts = Array.isArray(stored?.pendingCheckouts)
+      ? stored.pendingCheckouts.filter((id: unknown) => typeof id === "string")
+      : [];
     lastLines = Array.isArray(parsed)
       ? parsed.filter((line): line is CartLine =>
           line && typeof line.id === "string" && typeof line.name === "string" &&
@@ -34,6 +40,7 @@ function readCart() {
       : empty;
   } catch {
     lastLines = empty;
+    pendingCheckouts = [];
   }
   return lastLines;
 }
@@ -50,8 +57,8 @@ function subscribe(listener: () => void) {
   };
 }
 
-function save(lines: CartLine[]) {
-  localStorage.setItem(key, JSON.stringify(lines));
+function save(lines: CartLine[], checkouts = pendingCheckouts) {
+  localStorage.setItem(key, JSON.stringify({ lines, pendingCheckouts: checkouts }));
   window.dispatchEvent(new Event(changed));
 }
 
@@ -82,5 +89,22 @@ export function removeFromCart(id: string) {
 }
 
 export function clearCart() {
-  save(empty);
+  save(empty, []);
+}
+
+
+export function rememberCheckout(orderId: string) {
+  const lines = readCart();
+  if (!pendingCheckouts.includes(orderId)) save(lines, [...pendingCheckouts, orderId]);
+}
+
+export function applyPaidCheckout(orderId: string, items: { id: string; quantity: number }[]) {
+  const lines = readCart();
+  if (!pendingCheckouts.includes(orderId)) return;
+  const quantities = new Map(items.map(({ id, quantity }) => [id, quantity] as const));
+  const remaining = lines.map((line) => ({
+    ...line,
+    quantity: line.quantity - (quantities.get(line.id) ?? 0),
+  })).filter((line) => line.quantity > 0);
+  save(remaining, pendingCheckouts.filter((id) => id !== orderId));
 }

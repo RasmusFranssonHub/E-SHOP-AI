@@ -245,3 +245,50 @@ export async function confirmStripePayment(payment: {
     return true;
   });
 }
+
+
+export async function releaseExpiredStripeOrder(orderId: string, sessionId: string) {
+  if (!uuid.test(orderId)) return false;
+
+  return sql.begin("isolation level read committed", async (transaction) => {
+    // The conditional update takes the same order lock as payment confirmation.
+    const [order] = await transaction`
+      UPDATE public.orders SET status = 'cancelled'
+      WHERE id = ${orderId} AND stripe_checkout_session_id = ${sessionId} AND status = 'pending'
+      RETURNING id
+    `;
+    if (!order) return false;
+
+    await transaction`
+      UPDATE public.stock_reservations SET status = 'released'
+      WHERE order_id = ${orderId} AND status = 'reserved'
+    `;
+    return true;
+  });
+}
+
+export async function getOwnedStripeOrder(userId: string, orderId: string) {
+  if (typeof orderId !== "string" || !uuid.test(orderId)) return null;
+
+  const [order] = await sql<{
+    id: string;
+    status: string;
+    stripe_checkout_session_id: string;
+  }[]>`
+    SELECT id, status, stripe_checkout_session_id
+    FROM public.orders
+    WHERE id = ${orderId} AND user_id = ${userId} AND stripe_checkout_session_id IS NOT NULL
+  `;
+  return order ?? null;
+}
+
+
+export async function getPaidStripeOrderItems(userId: string, orderId: string) {
+  return sql<{ id: string; quantity: number }[]>`
+    SELECT item.product_id AS id, item.quantity
+    FROM public.order_items AS item
+    JOIN public.orders AS orders ON orders.id = item.order_id
+    WHERE orders.id = ${orderId} AND orders.user_id = ${userId}
+      AND orders.status = 'paid' AND orders.stripe_checkout_session_id IS NOT NULL
+  `;
+}

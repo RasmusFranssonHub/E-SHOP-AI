@@ -4,7 +4,7 @@ Applicera migration 001 och 002 i ordning på en befintlig testdatabas. Använd
 `db/setup.sql` vid nyinstallation. Kör inte seed-scriptet för att migrera en
 befintlig butik eftersom seedningen skriver över produktlager. Fyll i
 `STRIPE_SECRET_KEY` med en testnyckel och `APP_URL` med butikens basadress. Ange även testlägets kortkonfiguration i `STRIPE_PAYMENT_METHOD_CONFIGURATION_ID`.
-Kassan öppnar Stripe Hosted Checkout. Avbrott leder tillbaka till kassan. Efter betalningsförsök visar returvyn en neutral sida. Varukorgen behålls i båda fallen. Betalningsstatus visas först i ORDERS-10.
+Kassan öppnar Stripe Hosted Checkout. Avbrott leder till en sida där kunden kan stänga en öppen Stripe-session. Efter betalningsförsök läser returvyn orderstatus från databasen.
 
 Sessionsskapandet använder orderns sparade rader, SEK och kortbetalning.
 Sessions-ID och reservationernas faktiska Stripe-sluttid sparas i samma
@@ -41,9 +41,9 @@ avstämning och eventuell återbetalning enligt PRD.
 ## Prova betalningswebhooken lokalt
 
 Kör Stripe CLI mot samma sandlåda som appen och vidarebefordra
-checkout.session.completed till http://localhost:3000/api/stripe/webhook.
+checkout.session.completed och checkout.session.expired till http://localhost:3000/api/stripe/webhook.
 Lägg lyssnarens signeringshemlighet i STRIPE_WEBHOOK_SECRET lokalt och starta
 om appen. Skapa och betala en order via butikens kassa med ett Stripe-testkort.
 Den signerade händelsen ska sätta ordern till paid, konsumera reservationerna
-och dra lagret en gång. Retursidan hanterar ännu ingen orderstatus.
+och dra lagret en gång. Retursidan uppdaterar väntande status i cirka 20 sekunder. När betalningen är bekräftad tas de köpta antalen bort från den varukorg som startade sessionen.
 Algolia och Resend kopplas in efter commit när gruppens integrationer finns.

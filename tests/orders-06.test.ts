@@ -67,7 +67,7 @@ describe("ORDERS-06", () => {
       ui_mode: "hosted_page",
       payment_method_configuration: "pmc_example",
       success_url: `http://localhost:3000/checkout/return?order=${orderId}`,
-      cancel_url: "http://localhost:3000/checkout",
+      cancel_url: `http://localhost:3000/checkout/cancel?order=${orderId}`,
       metadata: { order_id: orderId },
       line_items: [{ price_data: { currency: "sek", product_data: { name: "Candle" }, unit_amount: 1235 }, quantity: 2 }],
     }), { idempotencyKey: `checkout-session:${orderId}` });
