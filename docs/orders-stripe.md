@@ -22,20 +22,28 @@ provisoriska reservationen går ut innan kopplingen sparats lämnas adressen
 aldrig ut via appen. Ett borttappat klientkvittens efter lyckad commit är
 säkert att försöka igen eftersom en redan kopplad session återanvänds.
 
-## Förslag inför ORDERS-08 och ORDERS-09
+## Sena betalningshändelser
 
 En redan utlämnad session kan betalas strax före förfallotiden medan
 betalningshändelsen når oss senare. Utgångstiden ensam bevisar därför inte
-att lagret är fritt. Före nästa köp av en produkt med en passerad, fortfarande
-oavstämd Stripe-reservation bör en separat kontroll tillfälligt stoppa det
-köpet och stämma av sessionen med Stripe. Bekräftat obetalda, utgångna sessioner
-kan frigöras via verifierad händelse. Betalda sessioner inväntar verifierad
-betalningshändelse eller att händelsen levereras på nytt. Vid okänt utfall
-blockeras berörda köp tills avstämningen lyckas. Den spärren kräver godkännande.
-Den befintliga formeln för tillgängligt lager ändras inte i ORDERS-06.
-
-Webhooken ska senare använda exakt matchande order- och sessions-ID och
+att lagret är fritt. Kassan stoppar nya köp av berörda produkter så länge en utgången reservation
+har status reserved och dess pending-order har en sparad Stripe-session.
+Kontrollen sker under samma produktlås som reservationsskapandet.
+Formeln för tillgängligt lager är oförändrad. ORDERS-09 hanterar verifierad
+utgång för obetalda sessioner och tar därmed bort spärren.
+Betalningswebhooken använder exakt matchande order- och sessions-ID och
 övergången `pending → paid` som skydd mot dubbla lageravdrag. Sena betalhändelser
 och utgångshändelser ska kunna levereras parallellt utan att en betald order
 avbryts. Om ett verkligt lagerunderskott upptäcks ska det eskaleras för manuell
 avstämning och eventuell återbetalning enligt PRD.
+
+
+## Prova betalningswebhooken lokalt
+
+Kör Stripe CLI mot samma sandlåda som appen och vidarebefordra
+checkout.session.completed till http://localhost:3000/api/stripe/webhook.
+Lägg lyssnarens signeringshemlighet i STRIPE_WEBHOOK_SECRET lokalt och starta
+om appen. Skapa och betala en order via butikens kassa med ett Stripe-testkort.
+Den signerade händelsen ska sätta ordern till paid, konsumera reservationerna
+och dra lagret en gång. Retursidan hanterar ännu ingen orderstatus.
+Algolia och Resend kopplas in efter commit när gruppens integrationer finns.

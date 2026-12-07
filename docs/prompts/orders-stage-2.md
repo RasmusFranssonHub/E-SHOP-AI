@@ -166,3 +166,42 @@ Testa ORDERS-07 och kontrollera att kundvagnen och befintlig checkout fungerar k
 Implementera och testa endast ORDERS-07. Stanna därefter och redovisa ändrade filer och testresultat.
 
 Gör inga commits eller pushar.
+
+# prompt 5
+
+Jag vill förbereda och verifiera Stripe-integrationen för SOLÉ Studio, vårt skolprojekt. Sedan går vi vidare till Ticket 8, när detta är klart.
+
+
+**Projektinformation**
+- Webbplats: http://localhost:3000/
+- Projekt: SOLÉ Studio
+- Verksamhet: En fiktiv e-handel som säljer värmeljus.
+- Syfte: Skolprojekt och testmiljö. Webbplatsen ska aldrig användas för riktiga betalningar.
+- Betalningslösning: Stripe Hosted Checkout.
+- Stripe-läge: Endast test mode.
+
+Vi har redan implementerat ORDERS-05, ORDERS-06 och ORDERS-07. Läs igenom den befintliga implementationen innan du föreslår ändringar.
+
+**Jag vill att du gör följande i ordning:**
+
+1. Kontrollera om Stripe CLI redan är installerat. Om det saknas, förklara hur det kan installeras. Installera inte globala verktyg utan att först fråga mig.
+2. Kontrollera om Stripe agent skills eller Stripe-agentverktyg redan finns tillgängliga. Om `stripe agent setup` stöds i miljön, förklara vad det gör innan du kör kommandot. Installera inget utan mitt godkännande.
+3. Kontrollera om verktyget `stripe_implementation_planner` finns tillgängligt via MCP. Om det finns, använd det med projektinformationen ovan för att ta fram en integrationsplan. Om det inte finns, säg det tydligt och gör ingen låtsasanvändning.
+4. Granska vår befintliga Stripe-implementation mot planen och identifiera förbättringar.
+5. Kontrollera vilka Stripe-inställningar och miljövariabler som saknas för att kunna testa Hosted Checkout lokalt.
+6. Förbered en plan för att testa betalning och webhook lokalt med Stripe CLI.
+
+**Viktiga säkerhetsregler**
+- Använd endast Stripe test mode.
+- Läs aldrig innehållet i `.env` eller `.env.local`.
+- Jag lägger själv in mina API-nycklar lokalt.
+- Be aldrig om att jag klistrar in Secret Key i chatten.
+- Lägg aldrig in API-nycklar i källkod, Git eller dokumentation.
+- Ändra inte befintlig kod ännu.
+- Bevara ORDERS-05, ORDERS-06 och ORDERS-07.
+- Ändra inte mina gruppmedlemmars Algolia- eller Resend-integrationer.
+- Gör inga commits eller pushar.
+
+Börja med att undersöka miljön och den befintliga implementationen. Presentera sedan din integrationsplan och vad som behöver göras innan vi testar en betalning.
+
+Vänta på mitt godkännande innan du installerar eller ändrar något.

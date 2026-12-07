@@ -61,8 +61,21 @@ describe("ORDERS-05", () => {
       .rejects.toThrow("finns inte i önskat antal");
     const statements = calls();
     expect(statements[3].sql).toContain("ORDER BY id FOR UPDATE");
-    expect(statements[4].sql).toContain("status = 'reserved' AND expires_at > statement_timestamp()");
+    expect(statements[4].sql).toContain("WHERE expires_at > statement_timestamp()");
+    expect(statements[4].sql).toContain("AND status = 'reserved'");
     expect(statements.some(({ sql }) => sql.includes("INSERT INTO"))).toBe(false);
+  });
+
+  it("pauses checkout for an expired Stripe reservation while payment is unresolved", async () => {
+    transaction.mockResolvedValueOnce([{ id: customer.id }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ installed: true }])
+      .mockResolvedValueOnce([product])
+      .mockResolvedValueOnce([{ product_id: product.id, quantity: "0", awaiting_payment: true }]);
+
+    await expect(createPendingOrder(customer, orderId, delivery, [{ id: product.id, quantity: 1 }]))
+      .rejects.toThrow("tillfälligt reserverad");
+    expect(calls().some(({ sql }) => sql.includes("INSERT INTO"))).toBe(false);
   });
 
   it("rejects invalid quantities before opening a transaction", async () => {

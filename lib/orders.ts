@@ -91,14 +91,24 @@ async function persistOrder(
     // Use a separate statement after acquiring the product locks so a waiting
     // transaction sees reservations committed by the previous lock holder.
     const reserved = schema.installed
-      ? await transaction<{ product_id: string; quantity: string }[]>`
-          SELECT product_id, sum(quantity)::text AS quantity
+      ? await transaction<{ product_id: string; quantity: string; awaiting_payment: boolean }[]>`
+          SELECT product_id,
+                 coalesce(sum(quantity) FILTER (WHERE expires_at > statement_timestamp()), 0)::text AS quantity,
+                 bool_or(expires_at <= statement_timestamp() AND EXISTS (
+                   SELECT 1 FROM public.orders AS pending_order
+                   WHERE pending_order.id = stock_reservations.order_id
+                     AND pending_order.status = 'pending'
+                     AND to_jsonb(pending_order)->>'stripe_checkout_session_id' IS NOT NULL
+                 )) AS awaiting_payment
           FROM public.stock_reservations
           WHERE product_id = ANY(${[...quantities.keys()]}::uuid[])
-            AND status = 'reserved' AND expires_at > statement_timestamp()
+            AND status = 'reserved'
           GROUP BY product_id
         `
       : [];
+    if (reserved.some((reservation) => reservation.awaiting_payment)) {
+      throw new OrderError("En produkt är tillfälligt reserverad. Försök igen om en stund.");
+    }
     const reservedByProduct = new Map<string, number>(reserved.map(({ product_id, quantity }) => [product_id, Number(quantity)] as const));
 
     let cents = 0;
@@ -169,4 +179,69 @@ export async function getOrderHistory(customer: OrderCustomer) {
     GROUP BY orders.id
     ORDER BY orders.created_at DESC, orders.id
   `;
+}
+
+
+export async function confirmStripePayment(payment: {
+  orderId: string;
+  sessionId: string;
+  amountOre: number;
+}) {
+  if (!uuid.test(payment.orderId)) return false;
+
+  return sql.begin("isolation level read committed", async (transaction) => {
+    const [order] = await transaction<{ status: string; total_amount: string }[]>`
+      SELECT status, total_amount::text
+      FROM public.orders
+      WHERE id = ${payment.orderId} AND stripe_checkout_session_id = ${payment.sessionId}
+      FOR UPDATE
+    `;
+    if (!order || order.status === "paid") return false;
+    if (order.status !== "pending" || Number(order.total_amount.replace(".", "")) !== payment.amountOre) {
+      throw new Error("Stripe payment does not match the pending order.");
+    }
+
+    // Use the same product lock order as reservation creation and session setup.
+    const products = await transaction`
+      SELECT product.id
+      FROM public.products AS product
+      JOIN public.order_items AS item ON item.product_id = product.id
+      WHERE item.order_id = ${payment.orderId}
+      ORDER BY product.id FOR UPDATE OF product
+    `;
+    if (!products.length) throw new Error("The Stripe order contains no products.");
+
+    // A verified payment can arrive after expires_at. The checkout guard
+    // prevents another customer from using that stock before this transaction.
+    const consumed = await transaction`
+      UPDATE public.stock_reservations AS reservation
+      SET status = 'consumed'
+      FROM public.order_items AS item
+      WHERE reservation.order_id = ${payment.orderId}
+        AND reservation.status = 'reserved'
+        AND item.order_id = reservation.order_id
+        AND item.product_id = reservation.product_id
+        AND item.quantity = reservation.quantity
+      RETURNING reservation.id
+    `;
+    if (consumed.length !== products.length) throw new Error("Stripe order reservations do not match its items.");
+
+    const deducted = await transaction`
+      UPDATE public.products AS product
+      SET stock = product.stock - reservation.quantity
+      FROM public.stock_reservations AS reservation
+      WHERE reservation.order_id = ${payment.orderId}
+        AND reservation.product_id = product.id
+        AND reservation.status = 'consumed'
+        AND product.stock >= reservation.quantity
+      RETURNING product.id
+    `;
+    if (deducted.length !== products.length) throw new Error("Insufficient stock to fulfil the Stripe payment.");
+
+    await transaction`
+      UPDATE public.orders SET status = 'paid'
+      WHERE id = ${payment.orderId} AND status = 'pending'
+    `;
+    return true;
+  });
 }
