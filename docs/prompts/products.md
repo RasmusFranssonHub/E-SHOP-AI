@@ -164,3 +164,9 @@ Keep the existing cart link, the "My profile" link and the logout button. Only c
 - ⚠️ The build failed because of iCloud copies in `.next`. Fixed with `rm -rf .next`.
 - The welcome section did not match the design (zoomed image and a big slogan). I asked the agent to follow the design.
 - Added an integration test. 6 tests pass.
+
+## PRODUCTS-06 – Algolia adapter
+
+**Prompt:** Create lib/integrations/search.ts that connects to Algolia: search (2 per page), send all products, update stock. Secret keys, clear errors, add a test.
+**Result:** Adapter and test created. 5 tests pass.
+**Follow-up:** ⚠️ Agent used wrong env names, fixed.
