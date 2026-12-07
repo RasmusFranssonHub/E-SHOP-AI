@@ -13,7 +13,21 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Callers must obtain the customer from the server-verified Supabase session.
 export async function createOrder(customer: OrderCustomer, orderId: string, delivery: Delivery, items: unknown) {
-  if (!uuid.test(orderId) || !Array.isArray(items) || items.length === 0 || items.length > 100) {
+  return persistOrder(customer, orderId, delivery, items, "deduct");
+}
+
+export async function createPendingOrder(customer: OrderCustomer, orderId: string, delivery: Delivery, items: unknown) {
+  return persistOrder(customer, orderId, delivery, items, "reserve");
+}
+
+async function persistOrder(
+  customer: OrderCustomer,
+  orderId: string,
+  delivery: Delivery,
+  items: unknown,
+  inventory: "deduct" | "reserve",
+) {
+  if (typeof orderId !== "string" || !uuid.test(orderId) || !Array.isArray(items) || items.length === 0 || items.length > 100) {
     throw new OrderError("Varukorgen är tom eller ogiltig.");
   }
 
@@ -36,7 +50,7 @@ export async function createOrder(customer: OrderCustomer, orderId: string, deli
     quantities.set(id, quantity);
   }
 
-  return sql.begin(async (transaction) => {
+  return sql.begin("isolation level read committed", async (transaction) => {
     // The profile lock serializes submissions by the same customer, including retries.
     const [profile] = await transaction`
       SELECT id FROM public.profiles WHERE id = ${customer.id} FOR UPDATE
@@ -46,7 +60,26 @@ export async function createOrder(customer: OrderCustomer, orderId: string, deli
     const [existing] = await transaction<{ id: string }[]>`
       SELECT id FROM public.orders WHERE id = ${orderId} AND user_id = ${customer.id}
     `;
-    if (existing) return existing.id;
+    // Keep the Etapp 1 checkout usable before the migration is deployed.
+    const [schema] = await transaction<{ installed: boolean }[]>`
+      SELECT to_regclass('public.stock_reservations') IS NOT NULL AS installed
+    `;
+    if (inventory === "reserve" && !schema.installed) {
+      throw new Error("Stock reservations migration is required.");
+    }
+    if (existing) {
+      const [reservation] = schema.installed
+        ? await transaction<{ active: boolean }[]>`
+            SELECT bool_and(status = 'reserved' AND expires_at > clock_timestamp()) AS active
+            FROM public.stock_reservations WHERE order_id = ${existing.id}
+            HAVING count(*) > 0
+          `
+        : [];
+      if (inventory === "reserve" ? !reservation?.active : reservation) {
+        throw new OrderError("Starta en ny beställning för att fortsätta.");
+      }
+      return existing.id;
+    }
 
     const products = await transaction<Product[]>`
       SELECT id, name, price::text, stock, is_active FROM public.products
@@ -55,10 +88,23 @@ export async function createOrder(customer: OrderCustomer, orderId: string, deli
     `;
     if (products.length !== quantities.size) throw new OrderError("En produkt finns inte längre.");
 
+    // Use a separate statement after acquiring the product locks so a waiting
+    // transaction sees reservations committed by the previous lock holder.
+    const reserved = schema.installed
+      ? await transaction<{ product_id: string; quantity: string }[]>`
+          SELECT product_id, sum(quantity)::text AS quantity
+          FROM public.stock_reservations
+          WHERE product_id = ANY(${[...quantities.keys()]}::uuid[])
+            AND status = 'reserved' AND expires_at > statement_timestamp()
+          GROUP BY product_id
+        `
+      : [];
+    const reservedByProduct = new Map<string, number>(reserved.map(({ product_id, quantity }) => [product_id, Number(quantity)] as const));
+
     let cents = 0;
     for (const product of products) {
       const quantity = quantities.get(product.id)!;
-      if (!product.is_active || product.stock < quantity) {
+      if (!product.is_active || product.stock - (reservedByProduct.get(product.id) ?? 0) < quantity) {
         throw new OrderError(`${product.name} finns inte i önskat antal.`);
       }
       cents += Number(product.price.replace(".", "")) * quantity;
@@ -82,8 +128,20 @@ export async function createOrder(customer: OrderCustomer, orderId: string, deli
         INSERT INTO public.order_items (order_id, product_id, product_name, unit_price, quantity)
         VALUES (${orderId}, ${product.id}, ${product.name}, ${product.price}, ${quantity})
       `;
+      if (inventory === "deduct") {
+        await transaction`
+          UPDATE public.products SET stock = stock - ${quantity} WHERE id = ${product.id}
+        `;
+      }
+    }
+
+    if (inventory === "reserve") {
       await transaction`
-        UPDATE public.products SET stock = stock - ${quantity} WHERE id = ${product.id}
+        INSERT INTO public.stock_reservations
+          (order_id, product_id, quantity, created_at, expires_at)
+        SELECT order_id, product_id, quantity, statement_timestamp(),
+               statement_timestamp() + INTERVAL '30 minutes'
+        FROM public.order_items WHERE order_id = ${orderId}
       `;
     }
 

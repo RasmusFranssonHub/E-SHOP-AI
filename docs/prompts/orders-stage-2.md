@@ -124,3 +124,45 @@ Innan du börjar vill jag förtydliga följande:
 5. Börja med ORDERS-05. Implementera och testa endast den ticketen först. Redovisa vilka filer du har ändrat, vilka tester du har kört och resultatet. Vänta sedan på mitt godkännande innan du fortsätter med ORDERS-06.
 
 Du har mitt godkännande att börja med ORDERS-05 enligt dessa förtydliganden.
+
+# Prompt 3
+
+Bra jobbat! Jag godkänner ORDERS-05 och du kan gå vidare till ORDERS-06.
+
+Tack för att du identifierade risken med försenade Stripe-webhooks.
+
+Inför ORDERS-06 vill jag att du:
+1. Implementerar skapandet av Stripe Hosted Checkout Session enligt planen.
+2. Synkar reservationens faktiska sluttid med Stripe-sessionens utgångstid.
+3. Säkerställer att ett misslyckat eller osäkert sessionsskapande inte leder till att lagret släpps medan en betalning fortfarande kan vara aktiv.
+4. Dokumenterar hur du föreslår att försenade webhooks och okänt betalningsutfall ska hanteras.
+
+Ändra inte den beslutade beräkningen av tillgängligt lager utan att först presentera en lösning och få mitt godkännande.
+
+Implementera och testa endast ORDERS-06. Stanna därefter och redovisa ändrade filer och testresultat innan du fortsätter till ORDERS-07.
+
+Gör inga commits eller pushar.
+
+# Prompt 4
+
+Bra jobbat! Jag godkänner ORDERS-06.
+
+Du kan gå vidare med ORDERS-07: Redirect to Stripe Hosted Checkout.
+
+Följ dessa instruktioner:
+
+1. Anslut kassans knapp till den nya serveråtgärden som skapar Stripe Checkout-sessionen.
+2. Skicka kunden vidare till Stripe Hosted Checkout med den URL som servern returnerar.
+3. Validera att redirecten använder den servergenererade Stripe-sessionens URL. Tillåt inte godtyckliga URL:er från klienten.
+4. Visa tydliga felmeddelanden om sessionen inte kan skapas eller om redirecten misslyckas.
+5. Behåll kundvagnen vid avbruten eller misslyckad betalning.
+6. Töm inte kundvagnen vid redirect eller enbart för att kunden återvänder från Stripe.
+7. Bevara fungerande Etapp 1-funktionalitet så långt det är möjligt.
+
+Testa ORDERS-07 och kontrollera att kundvagnen och befintlig checkout fungerar korrekt.
+
+Ändra inte ORDERS-08 ännu. Inför den ticketen vill jag först ta ställning till hur vi ska hantera utgångna Stripe-sessioner och sena webhooks, inklusive ditt förslag om att tillfälligt stoppa nya köp av berörda produkter.
+
+Implementera och testa endast ORDERS-07. Stanna därefter och redovisa ändrade filer och testresultat.
+
+Gör inga commits eller pushar.
