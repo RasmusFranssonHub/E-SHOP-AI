@@ -187,3 +187,8 @@ Keep the existing cart link, the "My profile" link and the logout button. Only c
 **Prompt:** On /search, show "Page X of Y" with Previous / Next. Validate page with Zod and show "Invalid page". A new search starts on page 1. Add a test.
 **Result:** Pagination and tests done. 13 tests pass.
 **Follow-up:** Made "Invalid page" plain text like "No products found".
+
+## PRODUCTS-11 – Algolia setup docs
+
+**Prompt:** Add an Algolia section to README.md and the variable names to .env.example (no real keys). Explain setup and npm run algolia:sync.
+**Result:** README section and .env.example created.
