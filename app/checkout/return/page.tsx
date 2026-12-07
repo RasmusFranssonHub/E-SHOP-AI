@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getOwnedStripeOrder, getPaidStripeOrderItems } from "../../../lib/orders";
 import { getVerifiedUser } from "../../../lib/profile";
+import { reconcileExpiredCustomerOrders } from "../../../lib/stripe";
 import styles from "../../cart/orders.module.css";
 import PaymentStatus from "./payment-status";
 
@@ -14,6 +15,7 @@ export default async function CheckoutReturnPage({ searchParams }: {
   const user = await getVerifiedUser();
   if (!user) redirect(`/login?next=payment&order=${orderId}`);
 
+  await reconcileExpiredCustomerOrders(user.userId, orderId);
   const order = await getOwnedStripeOrder(user.userId, orderId);
   if (!order) notFound();
 

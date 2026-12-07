@@ -54,15 +54,16 @@ describe("ORDERS-05", () => {
     transaction.mockResolvedValueOnce([{ id: customer.id }])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ installed: true }])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([product])
       .mockResolvedValueOnce([{ product_id: product.id, quantity: "3" }]);
 
     await expect(createPendingOrder(customer, orderId, delivery, [{ id: product.id, quantity: 3 }]))
       .rejects.toThrow("finns inte i önskat antal");
     const statements = calls();
-    expect(statements[3].sql).toContain("ORDER BY id FOR UPDATE");
-    expect(statements[4].sql).toContain("WHERE expires_at > statement_timestamp()");
-    expect(statements[4].sql).toContain("AND status = 'reserved'");
+    expect(statements[4].sql).toContain("ORDER BY id FOR UPDATE");
+    expect(statements[5].sql).toContain("WHERE expires_at > statement_timestamp()");
+    expect(statements[5].sql).toContain("AND status = 'reserved'");
     expect(statements.some(({ sql }) => sql.includes("INSERT INTO"))).toBe(false);
   });
 
@@ -70,8 +71,9 @@ describe("ORDERS-05", () => {
     transaction.mockResolvedValueOnce([{ id: customer.id }])
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ installed: true }])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([product])
-      .mockResolvedValueOnce([{ product_id: product.id, quantity: "0", awaiting_payment: true }]);
+      .mockResolvedValueOnce([{ product_id: product.id, quantity: "0", unresolved_quantity: "5" }]);
 
     await expect(createPendingOrder(customer, orderId, delivery, [{ id: product.id, quantity: 1 }]))
       .rejects.toThrow("tillfälligt reserverad");
@@ -120,4 +122,30 @@ describe("ORDERS-05", () => {
     await expect(submitPendingOrder(orderId, new FormData(), [])).resolves.toHaveProperty("error");
     expect(begin).not.toHaveBeenCalled();
   });
+});
+
+
+it("rejects a new checkout before reserving stock when the customer has an active Stripe order", async () => {
+  transaction.mockResolvedValueOnce([{ id: customer.id }])
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([{ installed: true }])
+    .mockResolvedValueOnce([{ id: "another-order" }]);
+
+  await expect(createPendingOrder(customer, orderId, delivery, [{ id: product.id, quantity: 1 }]))
+    .rejects.toThrow("pågående betalning");
+  expect(calls()[3].sql).toContain("expires_at > statement_timestamp()");
+  expect(calls().some(({ sql }) => sql.includes("INSERT INTO"))).toBe(false);
+});
+
+
+it("allows a purchase from the units outside an unresolved expired reservation", async () => {
+  transaction.mockResolvedValueOnce([{ id: customer.id }])
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([{ installed: true }])
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([product])
+    .mockResolvedValueOnce([{ product_id: product.id, quantity: "1", unresolved_quantity: "2" }]);
+
+  await expect(createPendingOrder(customer, orderId, delivery, [{ id: product.id, quantity: 2 }]))
+    .resolves.toBe(orderId);
 });

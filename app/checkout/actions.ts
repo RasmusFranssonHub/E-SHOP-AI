@@ -1,7 +1,7 @@
 "use server";
 
-import { createOrder, createPendingOrder, OrderError } from "../../lib/orders";
-import { CheckoutSessionRejected, createCheckoutSession } from "../../lib/stripe";
+import { createOrder, createPendingOrder, OrderError, UnresolvedStripeReservationError } from "../../lib/orders";
+import { CheckoutSessionRejected, createCheckoutSession, reconcileExpiredStripeReservations } from "../../lib/stripe";
 import { getVerifiedUser } from "../../lib/profile";
 
 export async function submitOrder(orderId: string, form: FormData, items: unknown) {
@@ -17,13 +17,25 @@ async function submit(saveOrder: typeof createOrder, orderId: string, form: Form
     const user = await getVerifiedUser();
     if (!user) return { error: "Logga in igen för att slutföra beställningen." };
 
-    const id = await saveOrder({ id: user.userId, email: user.email }, orderId, {
+    const customer = { id: user.userId, email: user.email };
+    const delivery = {
       name: String(form.get("name") ?? ""),
       address: String(form.get("address") ?? ""),
       postalCode: String(form.get("postalCode") ?? ""),
       city: String(form.get("city") ?? ""),
-    }, items);
-    return { id };
+    };
+
+    try {
+      return { id: await saveOrder(customer, orderId, delivery, items) };
+    } catch (error) {
+      if (!(error instanceof UnresolvedStripeReservationError) || saveOrder !== createPendingOrder) {
+        throw error;
+      }
+      // The first reservation transaction has rolled back. Check Stripe before
+      // trying again so no database locks are held during network calls.
+      await reconcileExpiredStripeReservations(error.productIds);
+      return { id: await saveOrder(customer, orderId, delivery, items) };
+    }
   } catch (error) {
     if (error instanceof OrderError) return { error: error.message };
     console.error("Could not place order", error);

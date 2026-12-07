@@ -5,7 +5,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("../lib/db", () => ({ sql }));
 
 import { applyPaidCheckout, rememberCheckout } from "../app/cart/cart-store";
-import { getOwnedStripeOrder, getPaidStripeOrderItems } from "../lib/orders";
+import { getOwnedStripeOrder, getPaidStripeOrderItems, listActiveStripeOrders, listExpiredStripeOrdersForCustomer } from "../lib/orders";
 
 const orderId = "20000000-0000-4000-8000-000000000001";
 const cartKey = "sole-studio-cart";
@@ -58,4 +58,36 @@ describe("ORDERS-10", () => {
       pendingCheckouts: [],
     });
   });
+});
+
+
+it("lists active Stripe orders for the current customer only", async () => {
+  sql.mockResolvedValueOnce([{ installed: true }]).mockResolvedValueOnce([]);
+  await listActiveStripeOrders("customer");
+  const [query, ...values] = sql.mock.calls[1];
+  expect(query.join("?")).toContain("user_id = ? AND status = 'pending'");
+  expect(query.join("?")).toContain("stripe_checkout_session_id");
+  expect(values).toEqual(["customer"]);
+});
+
+
+it("only reconciles expired reservations belonging to the current customer", async () => {
+  sql.mockResolvedValueOnce([{ installed: true }]).mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+  await listExpiredStripeOrdersForCustomer("customer", orderId);
+  const [cleanup, ...cleanupValues] = sql.mock.calls[1];
+  const [lookup, ...lookupValues] = sql.mock.calls[2];
+  expect(cleanup.join("?")).toContain("orders.user_id = ?");
+  expect(cleanup.join("?")).toContain("stripe_checkout_session_id' IS NULL");
+  expect(cleanup.join("?")).toContain("AND NOT EXISTS");
+  expect(cleanup.join("?")).toContain("expires_at > statement_timestamp()");
+  expect(cleanupValues).toEqual(["customer", orderId, orderId]);
+  expect(lookup.join("?")).toContain("orders.user_id = ?");
+  expect(lookup.join("?")).toContain("expires_at <= statement_timestamp()");
+  expect(lookupValues).toEqual(["customer", orderId, orderId]);
+});
+
+it("leaves orders unchanged on a database without the reservations migration", async () => {
+  sql.mockResolvedValueOnce([{ installed: false }]);
+  await expect(listExpiredStripeOrdersForCustomer("customer")).resolves.toEqual([]);
+  expect(sql).toHaveBeenCalledTimes(1);
 });

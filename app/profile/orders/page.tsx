@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getOrderHistory } from "../../../lib/orders";
 import { getVerifiedUser } from "../../../lib/profile";
+import { reconcileExpiredCustomerOrders } from "../../../lib/stripe";
 import AccountLayout from "../account-layout";
 import styles from "../account.module.css";
 
@@ -11,6 +12,7 @@ export default async function OrderHistoryPage() {
   const user = await getVerifiedUser();
   if (!user) redirect("/login?next=orders");
 
+  await reconcileExpiredCustomerOrders(user.userId);
   const orders = await getOrderHistory({ id: user.userId, email: user.email });
 
   return (

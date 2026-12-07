@@ -26,7 +26,7 @@ säkert att försöka igen eftersom en redan kopplad session återanvänds.
 
 En redan utlämnad session kan betalas strax före förfallotiden medan
 betalningshändelsen når oss senare. Utgångstiden ensam bevisar därför inte
-att lagret är fritt. Kassan stoppar nya köp av berörda produkter så länge en utgången reservation
+att lagret är fritt. Kassan skyddar motsvarande antal exemplar så länge en utgången reservation
 har status reserved och dess pending-order har en sparad Stripe-session.
 Kontrollen sker under samma produktlås som reservationsskapandet.
 Formeln för tillgängligt lager är oförändrad. ORDERS-09 hanterar verifierad
