@@ -2,7 +2,7 @@ import "server-only";
 
 import { sql } from "../db.ts";
 
-const PRODUCTS_PER_PAGE = 2;
+const PRODUCTS_PER_PAGE = 3;
 
 export type SearchProduct = {
   id: string;

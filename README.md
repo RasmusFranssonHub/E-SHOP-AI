@@ -268,7 +268,7 @@ The design will be created in Figma based on the agreed SOLÉ Studio visual iden
 4. Copy the application ID, search key, write key, and index name into `.env.local` using the variables listed in `.env.example`.
 5. Keep these values server-side. Do not prefix Algolia variables with `NEXT_PUBLIC_` or commit `.env.local`.
 
-The index must make product `name`, `description`, and `category_name` searchable. The app searches two products per page.
+The index must make product `name`, `description`, and `category_name` searchable. The app searches three products per page.
 
 ### Sync active products
 

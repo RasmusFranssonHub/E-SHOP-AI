@@ -144,7 +144,15 @@ VALUES
     ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', 'Vanilla Glow', 'A warm vanilla candle that brings a soft, cozy glow.', 149.00, '/images/products/vanilla-glow.png', 20, TRUE),
     ('20000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Soft Morning', 'A fresh floral candle that adds a calm start to the day.', 159.00, '/images/products/soft-morning.png', 20, TRUE),
     ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Calm Evening', 'A gentle floral candle that creates a peaceful evening atmosphere.', 149.00, '/images/products/calm-evening.png', 20, TRUE),
-    ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Amber Woods', 'A rich amber and wood scent that feels warm and grounding.', 169.00, '/images/products/amber-woods.png', 20, TRUE)
+    ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'Amber Woods', 'A rich amber and wood scent that feels warm and grounding.', 169.00, '/images/products/amber-woods.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000001', 'Rose Garden', 'A fresh bouquet of roses brings a graceful floral touch to your home.', 159.00, '/images/products/rose-garden.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000006', '10000000-0000-4000-8000-000000000001', 'Lavender Dream', 'Soft lavender notes create a soothing scent for quiet evenings.', 149.00, '/images/products/lavender-dream.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000007', '10000000-0000-4000-8000-000000000001', 'Jasmine Night', 'Delicate jasmine fills the room with a calm, sweet floral aroma.', 159.00, '/images/products/jasmine-night.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000008', '10000000-0000-4000-8000-000000000002', 'Cedar Forest', 'Earthy cedar evokes a peaceful walk through a quiet forest.', 169.00, '/images/products/cedar-forest.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000009', '10000000-0000-4000-8000-000000000002', 'Sandalwood', 'Smooth sandalwood brings a warm, creamy wood scent to your space.', 169.00, '/images/products/sandalwood.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000002', 'Smoky Oak', 'Deep oak and gentle smoke create a bold, comforting fragrance.', 179.00, '/images/products/smoky-oak.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000011', '10000000-0000-4000-8000-000000000003', 'Honey Toffee', 'Golden honey and buttery toffee make a rich, inviting sweet scent.', 149.00, '/images/products/honey-toffee.png', 20, TRUE),
+    ('20000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000003', 'Coconut Cream', 'Creamy coconut adds a soft, tropical sweetness to your home.', 149.00, '/images/products/coconut-cream.png', 20, TRUE)
 ON CONFLICT (id) DO UPDATE
 SET category_id = EXCLUDED.category_id,
     name = EXCLUDED.name,

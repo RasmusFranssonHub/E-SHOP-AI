@@ -1,7 +1,7 @@
 Chariklia ansvarar
 
 Person 1 – Products
-4 tickets
+11 tickets
 
 - PRODUCTS-01: Database and seed data
 - PRODUCTS-02: Product catalog
@@ -20,8 +20,8 @@ Person 1 – Products
 - PRODUCTS-08: Search page /search
   Done when: customers can search, with a test.
 
-- PRODUCTS-09: Pagination (2 per page, Previous / Next, "Page X of Y")
-  Done when: 4 products give 2 pages, with a test.
+- PRODUCTS-09: Pagination (3 per page, Previous / Next, "Page X of Y")
+  Done when: 12 products give 4 pages, with a test.
 
 - PRODUCTS-10: Send new stock to Algolia from the Stripe webhook
   Done when: Algolia is updated after a test payment, with a test.
