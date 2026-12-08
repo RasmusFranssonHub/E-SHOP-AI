@@ -258,6 +258,28 @@ The design will be created in Figma based on the agreed SOLÉ Studio visual iden
 - [ ] Save the Figma link in `docs/design/`.
 - [ ] Add exported design assets to `docs/design/` if needed.
 
+## Algolia product search
+
+### Set up Algolia
+
+1. Create an Algolia application and a products index in the Algolia dashboard.
+2. Create a search-only API key for searches.
+3. Create a write API key with permission to add and edit records in the products index. The sync script does not need an admin key.
+4. Copy the application ID, search key, write key, and index name into `.env.local` using the variables listed in `.env.example`.
+5. Keep these values server-side. Do not prefix Algolia variables with `NEXT_PUBLIC_` or commit `.env.local`.
+
+The index must make product `name`, `description`, and `category_name` searchable. The app searches two products per page.
+
+### Sync active products
+
+After configuring `DATABASE_URL` and Algolia in `.env.local`, run:
+
+```bash
+npm run algolia:sync
+```
+
+The command reads active products from the database and sends them to the configured Algolia index. It prints the number of products sent and exits with an error if the database or Algolia is unavailable.
+
 ## Run locally
 
 Requires Node.js 24 and npm.
