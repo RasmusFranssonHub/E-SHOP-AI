@@ -10,9 +10,10 @@ export default async function AuthHeader() {
 
   return (
     <header className="auth-header">
-      <Link className="auth-header__shop" href="/">
-        SHOP
-      </Link>
+      <div className="auth-header__shop">
+        <Link href="/">SHOP</Link>{" "}
+        <Link href="/search">SEARCH</Link>
+      </div>
 
       <Link className="auth-header__brand" href="/">
         SOLÉ Studio
