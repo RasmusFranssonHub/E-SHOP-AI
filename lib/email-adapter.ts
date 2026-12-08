@@ -1,6 +1,13 @@
+import "server-only";
+
 import { Resend } from 'resend';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+const money = new Intl.NumberFormat("sv-SE", { style: "currency", currency: "SEK" });
+const escaped: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => escaped[character]);
+}
 
 export interface OrderConfirmationData {
   orderId: string;
@@ -27,10 +34,11 @@ export async function sendOrderConfirmation(
   data: OrderConfirmationData
 ): Promise<{ success: boolean; error?: string }> {
   try {
+    const resend = new Resend(process.env.RESEND_API_KEY);
     const emailHtml = generateOrderConfirmationHtml(data);
 
     const result = await resend.emails.send({
-      from: 'onboarding@resend.dev',
+      from: process.env.RESEND_FROM_EMAIL || 'onboarding@resend.dev',
       to: data.customerEmail,
       subject: `Order Confirmation #${data.orderId} - SOLÉ Studio`,
       html: emailHtml,
@@ -44,7 +52,6 @@ export async function sendOrderConfirmation(
       };
     }
 
-    console.log(`Order confirmation sent to ${data.customerEmail}`, result.data);
     return { success: true };
   } catch (error) {
     console.error('Email sending failed:', error);
@@ -61,13 +68,13 @@ function generateOrderConfirmationHtml(data: OrderConfirmationData): string {
       (item) => `
     <tr>
       <td style="padding: 12px; border-bottom: 1px solid #e7d8c5; text-align: left;">
-        ${item.productName}
+        ${escapeHtml(item.productName)}
       </td>
       <td style="padding: 12px; border-bottom: 1px solid #e7d8c5; text-align: center;">
         ${item.quantity}
       </td>
       <td style="padding: 12px; border-bottom: 1px solid #e7d8c5; text-align: right;">
-        $${(item.unitPrice * item.quantity).toFixed(2)}
+        ${money.format(item.unitPrice * item.quantity)}
       </td>
     </tr>
   `
@@ -204,25 +211,25 @@ function generateOrderConfirmationHtml(data: OrderConfirmationData): string {
           </div>
 
           <div class="greeting">
-            <p>Dear ${data.customerName},</p>
+            <p>Dear ${escapeHtml(data.customerName)},</p>
             <p>Thank you for your order! We're excited to send your candles your way.</p>
           </div>
 
           <div class="order-details">
             <div class="detail-row">
               <span class="detail-label">Order ID:</span>
-              <span class="detail-value">#${data.orderId}</span>
+              <span class="detail-value">#${escapeHtml(data.orderId)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Order Date:</span>
-              <span class="detail-value">${data.orderDate}</span>
+              <span class="detail-value">${escapeHtml(data.orderDate)}</span>
             </div>
             ${
               data.deliveryTimeframe
                 ? `
             <div class="detail-row">
               <span class="detail-label">Expected Delivery:</span>
-              <span class="detail-value">${data.deliveryTimeframe}</span>
+              <span class="detail-value">${escapeHtml(data.deliveryTimeframe)}</span>
             </div>
             `
                 : ''
@@ -245,29 +252,29 @@ function generateOrderConfirmationHtml(data: OrderConfirmationData): string {
           <div class="totals">
             <div class="totals-row">
               <span>Subtotal:</span>
-              <span>$${data.subtotal.toFixed(2)}</span>
+              <span>${money.format(data.subtotal)}</span>
             </div>
             ${
               data.tax > 0
                 ? `
             <div class="totals-row">
               <span>Tax:</span>
-              <span>$${data.tax.toFixed(2)}</span>
+              <span>${money.format(data.tax)}</span>
             </div>
             `
                 : ''
             }
             <div class="totals-row total">
               <span>Total:</span>
-              <span>$${data.total.toFixed(2)}</span>
+              <span>${money.format(data.total)}</span>
             </div>
           </div>
 
           <div class="delivery-address">
             <h3>Delivery Address</h3>
             <p>
-              ${data.deliveryAddress.street}<br>
-              ${data.deliveryAddress.postalCode} ${data.deliveryAddress.city}
+              ${escapeHtml(data.deliveryAddress.street)}<br>
+              ${escapeHtml(data.deliveryAddress.postalCode)} ${escapeHtml(data.deliveryAddress.city)}
             </p>
           </div>
 

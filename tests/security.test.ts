@@ -1,11 +1,12 @@
-import { loadEnvConfig } from "@next/env";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+vi.mock("../lib/db", () => ({ sql: vi.fn() }));
 
 let ordersApi: typeof import("../lib/orders");
 let profileApi: typeof import("../lib/profile");
-let closeDatabase: (() => Promise<void>) | undefined;
+const orderImplementation = readFileSync(new URL("../lib/orders.ts", import.meta.url), "utf8").split("async function persistOrder(")[1]?.split("export async function getOrderHistory")[0];
 
 // Mock authenticated user contexts
 const user1 = { userId: "10000000-0000-4000-8000-000000000001", email: "user1@example.com" };
@@ -14,27 +15,9 @@ const orderId1 = "30000000-0000-4000-8000-000000000001";
 const orderId2 = "30000000-0000-4000-8000-000000000002";
 
 beforeAll(async () => {
-  const originalNodeEnv = process.env.NODE_ENV;
-  Reflect.set(process.env, "NODE_ENV", "development");
-  try {
-    loadEnvConfig(process.cwd(), true);
-  } finally {
-    if (originalNodeEnv === undefined) {
-      Reflect.deleteProperty(process.env, "NODE_ENV");
-    } else {
-      Reflect.set(process.env, "NODE_ENV", originalNodeEnv);
-    }
-  }
-
-  const { sql } = await import("../lib/db");
-  closeDatabase = () => sql.end({ timeout: 5 });
   ordersApi = await import("../lib/orders");
   profileApi = await import("../lib/profile");
 }, 30_000);
-
-afterAll(async () => {
-  await closeDatabase?.();
-});
 
 describe("security: ownership verification", () => {
   describe("order creation", () => {
@@ -43,7 +26,7 @@ describe("security: ownership verification", () => {
       async () => {
         // This test verifies that createOrder requires customer.id
         // The function signature ensures customer context is passed
-        const orderFn = ordersApi.createOrder.toString();
+        const orderFn = orderImplementation;
         
         expect(orderFn).toContain("customer.id");
         expect(orderFn).toContain("user_id");
@@ -56,7 +39,7 @@ describe("security: ownership verification", () => {
       async () => {
         // The createOrder function uses a transaction with FOR UPDATE
         // This ensures serialized access and prevents race conditions
-        const orderFn = ordersApi.createOrder.toString();
+        const orderFn = orderImplementation;
         
         expect(orderFn).toContain("FOR UPDATE");
         expect(orderFn).toContain("transaction");
@@ -68,7 +51,7 @@ describe("security: ownership verification", () => {
       "includes profile ownership check in transaction",
       async () => {
         // The function verifies profile exists and belongs to customer
-        const orderFn = ordersApi.createOrder.toString();
+        const orderFn = orderImplementation;
         
         expect(orderFn).toContain("profiles");
         expect(orderFn).toContain("customer.id");
@@ -177,7 +160,7 @@ describe("security: ownership verification", () => {
     it(
       "createOrder validates product IDs with UUID regex",
       async () => {
-        const orderFn = ordersApi.createOrder.toString();
+        const orderFn = orderImplementation;
         
         expect(orderFn).toContain("uuid");
         expect(orderFn).toContain("test");
@@ -188,10 +171,10 @@ describe("security: ownership verification", () => {
     it(
       "createOrder validates quantities are positive",
       async () => {
-        const orderFn = ordersApi.createOrder.toString();
+        const orderFn = orderImplementation;
         
         expect(orderFn).toContain("quantity");
-        expect(orderFn).toContain(">= 1");
+        expect(orderFn).toContain("item.quantity < 1");
       },
       30_000,
     );
@@ -199,7 +182,7 @@ describe("security: ownership verification", () => {
     it(
       "createOrder validates delivery details are non-empty strings",
       async () => {
-        const orderFn = ordersApi.createOrder.toString();
+        const orderFn = orderImplementation;
         
         expect(orderFn).toContain("trim");
         expect(orderFn).toContain("delivery");

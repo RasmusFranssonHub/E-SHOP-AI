@@ -1,6 +1,6 @@
 # ORDERS-06 · Stripe Hosted Checkout
 
-Applicera migration 001 och 002 i ordning på en befintlig testdatabas. Använd
+Applicera migration 001, 002 och 003 i ordning på en befintlig testdatabas. Använd
 `db/setup.sql` vid nyinstallation. Kör inte seed-scriptet för att migrera en
 befintlig butik eftersom seedningen skriver över produktlager. Fyll i
 `STRIPE_SECRET_KEY` med en testnyckel och `APP_URL` med butikens basadress. Ange även testlägets kortkonfiguration i `STRIPE_PAYMENT_METHOD_CONFIGURATION_ID`.
@@ -46,4 +46,10 @@ Lägg lyssnarens signeringshemlighet i STRIPE_WEBHOOK_SECRET lokalt och starta
 om appen. Skapa och betala en order via butikens kassa med ett Stripe-testkort.
 Den signerade händelsen ska sätta ordern till paid, konsumera reservationerna
 och dra lagret en gång. Retursidan uppdaterar väntande status i cirka 20 sekunder. När betalningen är bekräftad tas de köpta antalen bort från den varukorg som startade sessionen.
-Algolia och Resend kopplas in efter commit när gruppens integrationer finns.
+Algolia och Resend körs efter commit när ordern för första gången blir paid.
+Resend använder RESEND_API_KEY och den valfria verifierade avsändaren
+RESEND_FROM_EMAIL. Algolia använder de befintliga ALGOLIA-variablerna och
+uppdaterar lagret för produkt-ID:n som betalningen berörde. Om ett anrop
+misslyckas loggas det och betalningen står kvar. Samma Stripe-händelse
+skickar inget nytt mejl. Följ upp misslyckade utskick och indexuppdateringar
+separat från betalningen.

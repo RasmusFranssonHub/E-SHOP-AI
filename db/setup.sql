@@ -69,7 +69,8 @@ REVOKE ALL ON public.stock_reservations FROM anon, authenticated;
 CREATE INDEX IF NOT EXISTS products_category_id_idx
     ON public.products(category_id);
 ALTER TABLE public.orders
-    ADD COLUMN IF NOT EXISTS stripe_checkout_session_id TEXT;
+    ADD COLUMN IF NOT EXISTS stripe_checkout_session_id TEXT,
+    ADD COLUMN IF NOT EXISTS confirmation_email_sent_at TIMESTAMPTZ;
 
 CREATE UNIQUE INDEX IF NOT EXISTS orders_stripe_checkout_session_id_idx
     ON public.orders (stripe_checkout_session_id);
