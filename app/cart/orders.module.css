@@ -150,3 +150,30 @@
   .checkoutSummary :global(.orders-thumbnail-placeholder),
   .line :global(.orders-thumbnail-placeholder) { width: 4rem; height: 4rem; }
 }
+
+
+.paymentDialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1.25rem, 5vw, 2rem);
+  overflow: auto;
+  border: 1px solid #d8d8d8;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.paymentDialog::backdrop { background: rgb(0 0 0 / 42%); }
+.paymentDialog h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.paymentDialog ul { list-style: none; padding: 0; }
+.paymentDialog li { border-top: 1px solid #ddd; }
+.paymentDialog form { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.paymentDialog button {
+  padding: 0.65rem 0.85rem;
+  font: inherit;
+  color: #1a1a1a;
+  border: 1px solid #1a1a1a;
+  background: white;
+  cursor: pointer;
+}
+.paymentDialog button:first-child { color: white; background: #1a1a1a; }

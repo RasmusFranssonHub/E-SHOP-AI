@@ -88,7 +88,8 @@ The shopping cart must:
 
 Product prices stored in localStorage must never be treated as authoritative.
 
-### 5.5 Checkout
+
+### 5.5 Checkout and Payment
 
 The checkout page must:
 
@@ -96,14 +97,21 @@ The checkout page must:
 - Allow customers to enter their name, delivery address and postal code.
 - Display an order summary.
 - Display the order total.
-- Allow customers to place an order.
 - Validate current product prices and stock on the server.
-- Save the order and order items in Supabase.
-- Set the initial order status to pending.
-- Clear the shopping cart after successful order creation.
-- Display an order confirmation.
+- Create an order with the initial status `pending`.
+- Create order items using historical product names and prices.
+- Reserve the required product stock for 30 minutes.
+- Create a Stripe Checkout Session linked to the internal order.
+- Redirect the customer to Stripe Hosted Checkout.
+- Keep the shopping cart if payment is unsuccessful.
+- Handle payment confirmation through Stripe webhooks.
+- Display payment status based on the database.
+- Allow customers to view their order confirmation.
 
-No real payment integration is required.
+The server must calculate all prices and totals using database values.
+
+The application must never trust payment status from the success URL.
+
 
 ### 5.6 Registration and Login
 
@@ -137,6 +145,26 @@ Customers must be able to:
 - See the total amount.
 - See the products included in each order.
 
+
+### 5.9 Stripe Payment Integration
+
+SOLÉ Studio uses Stripe Hosted Checkout for payment processing.
+
+Requirements:
+
+- Stripe Checkout Sessions must be created server-side.
+- Every Checkout Session must be linked to an internal order.
+- Orders must exist with status `pending` before a Checkout Session is created.
+- Stripe test mode must be used during development.
+- Stripe secret keys must never be exposed to the browser.
+- Stripe webhook signatures must be verified.
+- Successful payments must update the order status to `paid`.
+- Expired Checkout Sessions must update pending orders to `cancelled`.
+- Repeated webhook events must not cause duplicate stock deductions.
+- The Stripe webhook is the authoritative source of payment status.
+- Refunds are handled manually through the Stripe Dashboard.
+
+
 ## 6. Main User Flows
 
 ### 6.1 Shopping Flow
@@ -168,17 +196,26 @@ Customers must be able to:
 
 The database uses PostgreSQL through Supabase.
 
-The database contains five main tables:
+
+The database contains six main application tables:
 
 - categories
 - products
 - profiles
 - orders
 - order_items
+- stock_reservations
 
 Supabase Auth manages customer authentication.
 
-The detailed database structure and relationships are documented in `docs/ER.md`.
+The `stock_reservations` table stores product stock reservations
+connected to orders.
+
+Each reservation has an expiration time of 30 minutes.
+
+The detailed database structure and relationships are documented
+in `docs/ER.md`.
+
 
 ## 8. Security Requirements
 
@@ -193,6 +230,13 @@ The detailed database structure and relationships are documented in `docs/ER.md`
 - Never trust prices or order totals submitted by the browser.
 - Verify product stock before creating orders.
 - Create orders and update stock atomically.
+- Verify Stripe webhook signatures before processing events.
+- Keep Stripe secret keys server-side.
+- Never trust the Stripe success URL as proof of payment.
+- Verify that customers own the orders they access.
+- Process payment status and stock changes atomically.
+- Handle repeated webhook events idempotently.
+
 
 ## 9. Design Requirements
 
@@ -279,7 +323,6 @@ The approved Figma design is the primary visual reference for implementation. On
 The following features are not included:
 
 - Admin dashboard.
-- Real payment integration.
 - Shipping provider integration.
 - Product reviews.
 - Wishlist.
@@ -288,6 +331,8 @@ The following features are not included:
 - Product variants.
 - Discount codes.
 - Social login.
+- Automated refund management.
+- Custom payment interface outside Stripe Hosted Checkout.
 
 ## 11. Acceptance Criteria
 
@@ -310,3 +355,12 @@ The project is considered complete when:
 - Required integration tests pass.
 - `npm run build` completes successfully.
 - The project can be started using the README instructions.
+- Customers can complete payment through Stripe Hosted Checkout.
+- Orders are created with pending status before payment.
+- Product stock is reserved for 30 minutes.
+- Successful Stripe payments update orders to paid.
+- Expired Checkout Sessions cancel pending orders.
+- Expired reservations release the reserved stock.
+- Repeated webhooks do not cause duplicate stock deductions.
+- Customers can only access their own payment and order information.
+- Stripe secret keys are never exposed to the browser.

@@ -76,13 +76,17 @@ Do not move or rename files without a good reason.
 
 The application database contains these tables:
 
-- `categories`
-- `products`
-- `profiles`
-- `orders`
-- `order_items`
+- categories
+- products
+- profiles
+- orders
+- order_items
+- stock_reservations
 
-Supabase Auth manages authentication users through its built-in `auth.users` table.
+Supabase Auth manages authentication users through its built-in auth.users table.
+
+The stock_reservations table is used to reserve product quantities
+for pending orders during the Stripe payment process.
 
 ## 6. Authentication and Security
 
@@ -98,6 +102,18 @@ Supabase Auth manages authentication users through its built-in `auth.users` tab
 
 Important: Database queries made through a privileged database connection must include server-side ownership checks. Do not assume that Supabase Row Level Security automatically protects queries made through a privileged `postgres.js` connection.
 
+## Stripe Security
+
+- Stripe secret keys must only be used server-side.
+- Never expose Stripe secret keys to browser code.
+- Always verify Stripe webhook signatures.
+- Use Stripe test mode during development.
+- Never trust payment status from query parameters or return URLs.
+- Retrieve order totals from the database.
+- Verify order ownership before showing order details.
+- Never trust an order ID supplied by the browser without checking
+  that the authenticated user owns the order.
+
 ## 7. Shopping Cart and Orders
 
 - Store the shopping cart in `localStorage`.
@@ -111,7 +127,24 @@ Important: Database queries made through a privileged database connection must i
 - Clear the shopping cart only after the order has been successfully created.
 - Handle order creation and stock updates safely using database transactions where appropriate.
 
-There is no real payment integration in this project.
+Stripe Hosted Checkout is used for payment processing.
+
+Orders must be created with status `pending` before a Stripe Checkout
+Session is created.
+
+Stock must be reserved for 30 minutes before payment.
+
+Stripe webhooks are the authoritative source for payment status.
+
+The success URL must never mark an order as paid.
+
+Successful payment must update order status and product stock
+atomically.
+
+Expired Checkout Sessions must cancel pending orders and release
+their active stock reservations.
+
+Repeated webhook events must not duplicate stock deductions.
 
 ## 8. Design Guidelines
 
@@ -190,5 +223,30 @@ When finishing a task:
 5. Mention anything that still needs attention.
 
 If requirements are unclear, ask before making major assumptions.
+
+## Stage 2 – Orders / Stripe
+
+Rasmus is responsible for the Orders and Stripe integration.
+
+Relevant tickets:
+- ORDERS-05
+- ORDERS-06
+- ORDERS-07
+- ORDERS-08
+- ORDERS-09
+- ORDERS-10
+
+Work only on the requested ticket.
+
+Do not implement Products/Algolia or Customers/Resend features
+inside the Orders adapter.
+
+Coordinate shared interfaces with the other group members.
+
+The Stripe webhook must trigger the agreed integration flow
+after a successful payment.
+
+Do not change shared database structures without documenting
+the change in docs/ER.md and coordinating with the group.
 
 **The goal is to build a working, secure and maintainable e-commerce application while keeping the code understandable for all three group members.**

@@ -32,7 +32,14 @@ export default function LoginPage() {
         return;
       }
 
-      const next = new URLSearchParams(window.location.search).get("next");
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get("next");
+      const order = params.get("order");
+      if (next === "payment" && order && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(order)) {
+        router.push(`/checkout/return?order=${order}`);
+        router.refresh();
+        return;
+      }
       router.push(next === "checkout" ? "/checkout" : next === "orders" ? "/profile/orders" : next === "profile" ? "/profile" : "/");
       router.refresh();
     } catch (error) {

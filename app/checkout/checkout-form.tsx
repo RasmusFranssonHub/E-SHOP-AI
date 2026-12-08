@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { submitOrder } from "./actions";
-import { clearCart, useCart } from "../cart/cart-store";
+import { beginStripeCheckout } from "./actions";
+import { rememberCheckout, useCart } from "../cart/cart-store";
 import ProductThumbnail from "../cart/product-thumbnail";
 import styles from "../cart/orders.module.css";
 
@@ -19,7 +19,7 @@ export default function CheckoutForm({ profile }: { profile: Profile }) {
   const submitting = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const [confirmation, setConfirmation] = useState("");
+  const [paymentUrl, setPaymentUrl] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,19 +28,29 @@ export default function CheckoutForm({ profile }: { profile: Profile }) {
     submitting.current = true;
     setPending(true);
     setError("");
+    setPaymentUrl("");
 
     try {
       requestId.current ??= crypto.randomUUID();
       const items = cart.map(({ id, quantity }) => ({ id, quantity }));
-      const result = await submitOrder(requestId.current, form, items);
-      if (result.id) {
-        setConfirmation(result.id);
-        clearCart();
-      } else {
-        setError(result.error ?? "Beställningen kunde inte slutföras.");
+      const result = await beginStripeCheckout(requestId.current, form, items);
+      if (!result.url) {
+        if (result.restart) requestId.current = null;
+        setError(result.error ?? "Betalningssidan kunde inte öppnas.");
+        return;
       }
+
+      const url = new URL(result.url);
+      if (url.origin !== "https://checkout.stripe.com" || url.username || url.password) {
+        setError("Betalningsadressen kunde inte verifieras.");
+        return;
+      }
+
+      rememberCheckout(requestId.current);
+      setPaymentUrl(url.href);
+      window.location.assign(url.href);
     } catch {
-      setError("Det gick inte att slutföra åtgärden. Kontrollera orderhistoriken innan du försöker igen.");
+      setError("Betalningssidan kunde inte öppnas automatiskt. Din varukorg finns kvar.");
     } finally {
       submitting.current = false;
       setPending(false);
@@ -51,14 +61,7 @@ export default function CheckoutForm({ profile }: { profile: Profile }) {
     <main className={styles.page}>
       <section className={styles.content}>
         <h1>KASSA</h1>
-        {confirmation ? (
-          <section aria-labelledby="order-confirmation">
-            <h2 id="order-confirmation">Tack för din beställning!</h2>
-            <p>Ordernummer: {confirmation}</p>
-            <Link href="/profile/orders">Visa orderhistorik</Link>
-            {error && <p role="alert">{error}</p>}
-          </section>
-        ) : cart.length === 0 ? <p>Din varukorg är tom.</p> : (
+        {cart.length === 0 ? <p>Din varukorg är tom.</p> : (
           <form method="post" className={styles.checkout} onSubmit={handleSubmit} aria-busy={pending}>
             <fieldset className={styles.delivery} disabled={pending}>
               <label>Namn<input name="name" defaultValue={profile.full_name} autoComplete="name" required maxLength={200} /></label>
@@ -85,6 +88,9 @@ export default function CheckoutForm({ profile }: { profile: Profile }) {
                 {pending ? "SLUTFÖR BESTÄLLNING …" : "SLUTFÖR BESTÄLLNING"} <span aria-hidden="true">→</span>
               </button>
               {error && <p role="alert">{error}</p>}
+              {paymentUrl && (
+                <p>Om du inte skickas vidare automatiskt, <a href={paymentUrl}>öppna Stripe Checkout</a>.</p>
+              )}
             </aside>
           </form>
         )}
