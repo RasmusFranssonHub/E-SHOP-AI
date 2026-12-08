@@ -1,5 +1,6 @@
 import { ProductCard } from "../../components/ProductCard";
 import { searchProducts } from "../../lib/integrations/search";
+import { z } from "zod";
 
 import catalogStyles from "../products/page.module.css";
 import styles from "./page.module.css";
@@ -10,22 +11,28 @@ type SearchPageProps = {
   searchParams: Promise<{ q?: string; page?: string }>;
 };
 
-function parsePage(pageValue?: string): number {
-  const parsedPage = Number(pageValue);
-  return Number.isSafeInteger(parsedPage) && parsedPage >= 0 ? parsedPage : 0;
-}
+const pageSchema = z.coerce.number().int().positive().safe();
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q = "", page: pageValue } = await searchParams;
   const query = q.trim();
+  const parsedPage = pageSchema.safeParse(pageValue ?? "1");
+  const currentPage = parsedPage.success ? parsedPage.data : 1;
   let results: Awaited<ReturnType<typeof searchProducts>> | undefined;
   let errorMessage: string | null = null;
+  let invalidPage = !parsedPage.success;
 
-  try {
-    results = await searchProducts(query, parsePage(pageValue));
-  } catch {
-    errorMessage =
-      "Search is temporarily unavailable because Algolia did not respond. Please try again.";
+  if (parsedPage.success) {
+    try {
+      results = await searchProducts(query, currentPage - 1);
+      if (results.nbPages > 0 && currentPage > results.nbPages) {
+        invalidPage = true;
+        results = undefined;
+      }
+    } catch {
+      errorMessage =
+        "Search is temporarily unavailable because Algolia did not respond. Please try again.";
+    }
   }
 
   return (
@@ -50,7 +57,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         </div>
       </form>
 
-      {errorMessage ? (
+      {invalidPage ? (
+        <p className={catalogStyles.empty}>Invalid page</p>
+      ) : errorMessage ? (
         <p className={styles.message} role="alert">
           {errorMessage}
         </p>
@@ -68,17 +77,17 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               <nav className={styles.pagination} aria-label="Search pages">
                 {results.page > 0 && (
                   <a
-                    href={`/search?q=${encodeURIComponent(query)}&page=${results.page - 1}`}
+                    href={`/search?q=${encodeURIComponent(query)}&page=${currentPage - 1}`}
                   >
                     Previous
                   </a>
                 )}
                 <span>
-                  Page {results.page + 1} of {results.nbPages}
+                  Page {currentPage} of {results.nbPages}
                 </span>
-                {results.page + 1 < results.nbPages && (
+                {currentPage < results.nbPages && (
                   <a
-                    href={`/search?q=${encodeURIComponent(query)}&page=${results.page + 1}`}
+                    href={`/search?q=${encodeURIComponent(query)}&page=${currentPage + 1}`}
                   >
                     Next
                   </a>

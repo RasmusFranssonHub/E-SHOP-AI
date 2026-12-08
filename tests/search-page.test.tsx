@@ -61,7 +61,7 @@ describe("search page", () => {
     expect(markup).toContain('value="floral"');
   });
 
-  it("loads products when the search query is empty", async () => {
+  it("loads products when the query is empty and shows two pages for four products", async () => {
     mockSearchProducts.mockResolvedValue({
       hits: [softMorning],
       page: 0,
@@ -74,6 +74,33 @@ describe("search page", () => {
 
     expect(mockSearchProducts).toHaveBeenCalledWith("", 0);
     expect(markup).toContain("Soft Morning");
+    expect(markup).toContain("Page 1 of 2");
+    expect(markup).toContain('href="/search?q=&amp;page=2"');
+  });
+
+  it("shows Invalid page for a non-numeric page without searching", async () => {
+    const page = await SearchPage({
+      searchParams: Promise.resolve({ q: "vanilla", page: "abc" }),
+    });
+
+    expect(renderToStaticMarkup(page)).toContain("Invalid page");
+    expect(mockSearchProducts).not.toHaveBeenCalled();
+  });
+
+  it("shows Invalid page when the requested page is beyond the result pages", async () => {
+    mockSearchProducts.mockResolvedValue({
+      hits: [],
+      page: 98,
+      nbPages: 2,
+      nbHits: 4,
+    });
+
+    const page = await SearchPage({
+      searchParams: Promise.resolve({ q: "vanilla", page: "99" }),
+    });
+
+    expect(mockSearchProducts).toHaveBeenCalledWith("vanilla", 98);
+    expect(renderToStaticMarkup(page)).toContain("Invalid page");
   });
 
   it("shows a message when no products match", async () => {

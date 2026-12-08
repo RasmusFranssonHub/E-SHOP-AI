@@ -172,10 +172,18 @@ Keep the existing cart link, the "My profile" link and the logout button. Only c
 **Follow-up:** ⚠️ Agent used wrong env names, fixed.
 
 ## PRODUCTS-07 – Algolia sync script
+
 **Prompt:** Create a script that sends all active products from the database to Algolia, using lib/integrations/search.ts. Run it with npm run algolia:sync. Add a test.
 **Result:** Script and test created. 4 products sent to Algolia.
 
 ## PRODUCTS-08 – Search page
+
 **Prompt:** Create a search page at /search with a search box, using searchProducts. Show "No products found" and a clear error if Algolia fails. Same style as products page. Add a test.
 **Result:** Page and tests created. ⚠️ The agent also added pagination (PRODUCTS-09) without being asked. I kept it.
 **Follow-up:** ⚠️ Search showed no products. The agent had added a filter Algolia did not support. Fixed.
+
+## PRODUCTS-09 – Pagination
+
+**Prompt:** On /search, show "Page X of Y" with Previous / Next. Validate page with Zod and show "Invalid page". A new search starts on page 1. Add a test.
+**Result:** Pagination and tests done. 13 tests pass.
+**Follow-up:** Made "Invalid page" plain text like "No products found".
