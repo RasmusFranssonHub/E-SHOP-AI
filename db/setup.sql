@@ -116,11 +116,30 @@ CREATE POLICY "Customers can read their own orders"
     TO authenticated
     USING (user_id = (SELECT auth.uid()));
 
+DROP POLICY IF EXISTS "Customers can create their own orders" ON public.orders;
+CREATE POLICY "Customers can create their own orders"
+    ON public.orders FOR INSERT
+    TO authenticated
+    WITH CHECK (user_id = (SELECT auth.uid()));
+
 DROP POLICY IF EXISTS "Customers can read their own order items" ON public.order_items;
 CREATE POLICY "Customers can read their own order items"
     ON public.order_items FOR SELECT
     TO authenticated
     USING (
+        EXISTS (
+            SELECT 1
+            FROM public.orders
+            WHERE public.orders.id = order_items.order_id
+              AND public.orders.user_id = (SELECT auth.uid())
+        )
+    );
+
+DROP POLICY IF EXISTS "Customers can create order items for their orders" ON public.order_items;
+CREATE POLICY "Customers can create order items for their orders"
+    ON public.order_items FOR INSERT
+    TO authenticated
+    WITH CHECK (
         EXISTS (
             SELECT 1
             FROM public.orders
