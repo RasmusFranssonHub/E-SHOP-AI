@@ -170,3 +170,7 @@ Keep the existing cart link, the "My profile" link and the logout button. Only c
 **Prompt:** Create lib/integrations/search.ts that connects to Algolia: search (2 per page), send all products, update stock. Secret keys, clear errors, add a test.
 **Result:** Adapter and test created. 5 tests pass.
 **Follow-up:** ⚠️ Agent used wrong env names, fixed.
+
+## PRODUCTS-07 – Algolia sync script
+**Prompt:** Create a script that sends all active products from the database to Algolia, using lib/integrations/search.ts. Run it with npm run algolia:sync. Add a test.
+**Result:** Script and test created. 4 products sent to Algolia.

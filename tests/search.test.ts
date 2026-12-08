@@ -14,15 +14,30 @@ const { databaseProducts } = vi.hoisted(() => ({
     category_name: "Floral",
     is_active: true,
   },
+  {
+    id: "product-inactive",
+    name: "Retired Candle",
+    description: "An inactive candle.",
+    price: "199.00",
+    image_url: "/retired.jpg",
+    stock: 0,
+    category_name: "Woody",
+    is_active: false,
+  },
   ],
 }));
 
 vi.mock("../lib/db", () => ({
-  sql: vi.fn(async () => databaseProducts),
+  sql: vi.fn(async (query: TemplateStringsArray) =>
+    query.join("").includes("products.is_active = TRUE")
+      ? databaseProducts.filter((product) => product.is_active)
+      : databaseProducts,
+  ),
 }));
 
 import {
   searchProducts,
+  sendActiveProductsToAlgolia,
   sendAllProductsToAlgolia,
   updateProductStockInAlgolia,
 } from "../lib/integrations/search";
@@ -73,7 +88,7 @@ describe("Algolia product integration", () => {
     const payload = JSON.parse(String(request?.body));
 
     expect(url).toBe("https://test-app.algolia.net/1/indexes/products/batch");
-    expect(payload.requests).toHaveLength(1);
+    expect(payload.requests).toHaveLength(2);
     expect(payload.requests[0]).toMatchObject({
       action: "updateObject",
       body: { objectID: "product-1", stock: 20 },
@@ -81,6 +96,18 @@ describe("Algolia product integration", () => {
     expect(new Headers(request?.headers).get("x-algolia-api-key")).toBe(
       "write-secret",
     );
+  });
+
+  it("syncs only active products for the terminal sync", async () => {
+    vi.mocked(fetch).mockResolvedValue(jsonResponse({ taskID: 3 }));
+
+    const count = await sendActiveProductsToAlgolia();
+    const [, request] = vi.mocked(fetch).mock.calls[0];
+    const payload = JSON.parse(String(request?.body));
+
+    expect(count).toBe(1);
+    expect(payload.requests).toHaveLength(1);
+    expect(payload.requests[0].body.objectID).toBe("product-1");
   });
 
   it("updates only the selected product stock", async () => {

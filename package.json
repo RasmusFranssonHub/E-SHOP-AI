@@ -10,6 +10,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "algolia:sync": "node --experimental-strip-types --conditions=react-server scripts/algolia-sync.mjs",
     "test": "vitest run"
   },
   "repository": {
