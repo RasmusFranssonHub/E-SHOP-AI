@@ -13,6 +13,7 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Result:** Five tables, RLS, a profile trigger and seed data. Tested in Supabase.
 
 **Follow-ups:**
+
 - ⚠️ The agent removed the ER diagram image link without being asked. I asked it to put it back.
 - ⚠️ In my review I found that `profiles.id` lacked `ON DELETE CASCADE`, so deleting a test user would fail. Fixed.
 
@@ -35,6 +36,7 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Result:** `/products` shows the candles with images, names, descriptions and prices.
 
 **Follow-ups:**
+
 - ⚠️ The agent tried to start a second dev server while mine was running. I skipped it.
 - After merging main, I asked the agent to match the group's style and add the shared header.
 - ⚠️ The header text was white on white. I noticed it and asked for a dark color.
@@ -46,6 +48,7 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Result:** The filter works and the category is kept in the URL.
 
 **Follow-ups:**
+
 - ⚠️ My own prompt said "All", but PRD.md says "All Products". Fixed.
 - Added Vitest integration tests against the real database. 3 tests pass.
 
@@ -56,6 +59,7 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Result:** The product page works, and the candle ends up in the cart.
 
 **Follow-ups:**
+
 - ⚠️ The agent changed my test file without being asked. I ran the tests myself to check them.
 - ⚠️ The image got grey areas, then became much too big. Fixed with a maximum width. Lesson: a layout prompt must say the size, not only the shape.
 - Added 2 tests. 5 tests pass.
@@ -67,6 +71,7 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Result:** A homepage with the header, a welcome section, the products and a footer.
 
 **Follow-ups:**
+
 - ⚠️ The Figma image was not attached, so the agent used a group member's image. I attached the right one.
 - ⚠️ The build failed because of iCloud copies in `.next`. Fixed with `rm -rf .next`.
 - Added a test. 6 tests pass.
@@ -94,6 +99,7 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Result:** The search page works.
 
 **Follow-ups:**
+
 - ⚠️ The agent also added pagination (PRODUCTS-09) without being asked. I kept it.
 - ⚠️ Search showed no products, even with an empty search. The agent had added a filter Algolia did not support. Fixed.
 
@@ -118,5 +124,12 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Result:** 12 products in total. I made the images in ChatGPT in the same style as the Figma images, ran the SQL in Supabase and synced to Algolia.
 
 **Follow-ups:**
+
 - Changed search to 3 products per page, so 12 products give 4 pages.
 - ⚠️ The old tests expected 4 products and an exact stock of 20, but stock changes when orders are placed. Updated the tests. 19 tests pass.
+
+## Search link in header
+
+**Prompt:** Add a SEARCH link to /search in components/AuthHeader.tsx, next to SHOP. Same style as the other links.
+
+**Result:** The search page can be reached from the header. Mohammed approved the change to his file.
