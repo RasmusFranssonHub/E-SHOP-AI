@@ -59,7 +59,7 @@ beforeEach(() => {
 });
 
 describe("Algolia product integration", () => {
-  it("searches two products per page with the server search key", async () => {
+  it("searches three products per page with the server search key", async () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse({ hits: [], page: 1, nbPages: 3, nbHits: 5 }),
     );
@@ -72,7 +72,7 @@ describe("Algolia product integration", () => {
     expect(JSON.parse(String(request?.body))).toMatchObject({
       query: "floral",
       page: 1,
-      hitsPerPage: 2,
+      hitsPerPage: 3,
     });
     expect(new Headers(request?.headers).get("x-algolia-api-key")).toBe(
       "search-secret",
@@ -88,7 +88,7 @@ describe("Algolia product integration", () => {
     const [, request] = vi.mocked(fetch).mock.calls[0];
     const payload = JSON.parse(String(request?.body));
 
-    expect(payload).toMatchObject({ query: "", hitsPerPage: 2, page: 0 });
+    expect(payload).toMatchObject({ query: "", hitsPerPage: 3, page: 0 });
     expect(payload).not.toHaveProperty("filters");
   });
 

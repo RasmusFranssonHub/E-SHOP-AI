@@ -61,12 +61,16 @@ describe("search page", () => {
     expect(markup).toContain('value="floral"');
   });
 
-  it("loads products when the query is empty and shows two pages for four products", async () => {
+  it("loads three of twelve products on page 1 and shows four pages", async () => {
     mockSearchProducts.mockResolvedValue({
-      hits: [softMorning],
+      hits: [
+        softMorning,
+        { ...softMorning, id: "product-2", name: "Calm Evening" },
+        { ...softMorning, id: "product-3", name: "Amber Woods" },
+      ],
       page: 0,
-      nbPages: 2,
-      nbHits: 4,
+      nbPages: 4,
+      nbHits: 12,
     });
 
     const page = await SearchPage({ searchParams: Promise.resolve({}) });
@@ -74,7 +78,7 @@ describe("search page", () => {
 
     expect(mockSearchProducts).toHaveBeenCalledWith("", 0);
     expect(markup).toContain("Soft Morning");
-    expect(markup).toContain("Page 1 of 2");
+    expect(markup).toContain("Page 1 of 4");
     expect(markup).toContain('href="/search?q=&amp;page=2"');
   });
 

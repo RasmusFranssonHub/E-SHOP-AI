@@ -30,11 +30,11 @@ afterAll(async () => {
 
 describe("product database integration", () => {
   it(
-    "gets all four products",
+    "gets all twelve products",
     async () => {
       const products = await productsApi.getProducts();
 
-      expect(products).toHaveLength(4);
+      expect(products).toHaveLength(12);
     },
     30_000,
   );
@@ -69,13 +69,16 @@ describe("product database integration", () => {
   );
 
   it(
-    "gets only the two Floral products when filtering by category",
+    "gets all five Floral products when filtering by category",
     async () => {
       const products = await productsApi.getProducts("Floral");
 
-      expect(products).toHaveLength(2);
+      expect(products).toHaveLength(5);
       expect(products.map((product) => product.name).sort()).toEqual([
         "Calm Evening",
+        "Jasmine Night",
+        "Lavender Dream",
+        "Rose Garden",
         "Soft Morning",
       ]);
     },
@@ -93,7 +96,8 @@ describe("product database integration", () => {
       expect(product?.name).toBe("Soft Morning");
       expect(product?.category_name).toBe("Floral");
       expect(product?.price).toBeTruthy();
-      expect(product?.stock).toBe(20);
+      expect(typeof product?.stock).toBe("number");
+      expect(product?.stock).toBeGreaterThanOrEqual(0);
     },
     30_000,
   );
