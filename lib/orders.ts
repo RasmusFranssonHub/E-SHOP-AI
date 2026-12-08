@@ -12,6 +12,21 @@ export class UnresolvedStripeReservationError extends OrderError {
     super("En produkt är tillfälligt reserverad. Försök igen om en stund.");
   }
 }
+export type OrderCreationResult = {
+  orderId: string;
+  customerId: string;
+  customerEmail: string;
+  customerName: string;
+  totalAmount: string;
+  items: Array<{
+    productName: string;
+    quantity: number;
+    unitPrice: string;
+  }>;
+  deliveryAddress: string;
+  postalCode: string;
+  city: string;
+};
 
 type Product = { id: string; name: string; price: string; stock: number; is_active: boolean };
 
@@ -34,6 +49,8 @@ async function persistOrder(
   inventory: "deduct" | "reserve",
 ) {
   if (typeof orderId !== "string" || !uuid.test(orderId) || !Array.isArray(items) || items.length === 0 || items.length > 100) {
+export async function createOrder(customer: OrderCustomer, orderId: string, delivery: Delivery, items: unknown): Promise<OrderCreationResult> {
+  if (!uuid.test(orderId) || !Array.isArray(items) || items.length === 0 || items.length > 100) {
     throw new OrderError("Varukorgen är tom eller ogiltig.");
   }
 
@@ -100,6 +117,44 @@ async function persistOrder(
         LIMIT 1
       `;
       if (active) throw new OrderError("Slutför eller avbryt din pågående betalning innan du startar en ny order.");
+    if (existing) {
+      // For duplicate requests, fetch the full order data to maintain consistent return type
+      const [order] = await transaction<{
+        id: string;
+        customer_name: string;
+        email: string;
+        total_amount: string;
+        delivery_address: string;
+        postal_code: string;
+        city: string;
+      }[]>`
+        SELECT id, customer_name, email, total_amount::text, delivery_address, postal_code, city
+        FROM public.orders WHERE id = ${orderId}
+      `;
+      
+      const items = await transaction<{
+        product_name: string;
+        unit_price: string;
+        quantity: number;
+      }[]>`
+        SELECT product_name, unit_price::text, quantity FROM public.order_items WHERE order_id = ${orderId}
+      `;
+
+      return {
+        orderId: order.id,
+        customerId: customer.id,
+        customerEmail: order.email,
+        customerName: order.customer_name,
+        totalAmount: order.total_amount,
+        items: items.map((item) => ({
+          productName: item.product_name,
+          quantity: item.quantity,
+          unitPrice: item.unit_price,
+        })),
+        deliveryAddress: order.delivery_address,
+        postalCode: order.postal_code,
+        city: order.city,
+      };
     }
 
     const products = await transaction<Product[]>`
@@ -180,7 +235,24 @@ async function persistOrder(
       `;
     }
 
-    return orderId;
+    // Build the order items array for the return value
+    const orderItems = products.map((product) => ({
+      productName: product.name,
+      quantity: quantities.get(product.id)!,
+      unitPrice: product.price,
+    }));
+
+    return {
+      orderId,
+      customerId: customer.id,
+      customerEmail: customer.email,
+      customerName: delivery.name.trim(),
+      totalAmount: (cents / 100).toFixed(2),
+      items: orderItems,
+      deliveryAddress: delivery.address.trim(),
+      postalCode: delivery.postalCode.trim(),
+      city: delivery.city.trim(),
+    };
   });
 }
 
