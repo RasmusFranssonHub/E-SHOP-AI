@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sql } from "../db";
+import { sql } from "../db.ts";
 
 const PRODUCTS_PER_PAGE = 2;
 
@@ -12,6 +12,7 @@ export type SearchProduct = {
   image_url: string;
   stock: number;
   category_name: string;
+  is_active: boolean;
 };
 
 type AlgoliaSearchResponse<T> = {
@@ -86,14 +87,32 @@ export async function searchProducts(
       query,
       page,
       hitsPerPage: PRODUCTS_PER_PAGE,
-      filters: "is_active:true",
     },
     "search products",
   );
 }
 
-export async function sendAllProductsToAlgolia(): Promise<void> {
+async function sendProductsToIndex(
+  products: SearchProduct[],
+  operation: string,
+): Promise<void> {
+  if (products.length === 0) return;
+
   const { appId, indexName, writeApiKey } = getAlgoliaConfig();
+  await algoliaRequest(
+    `https://${appId}.algolia.net/1/indexes/${encodeURIComponent(indexName)}/batch`,
+    writeApiKey,
+    {
+      requests: products.map((product) => ({
+        action: "updateObject",
+        body: { ...product, objectID: product.id },
+      })),
+    },
+    operation,
+  );
+}
+
+export async function sendAllProductsToAlgolia(): Promise<void> {
   const products = await sql<SearchProduct[]>`
     SELECT
       products.id,
@@ -109,19 +128,30 @@ export async function sendAllProductsToAlgolia(): Promise<void> {
     ORDER BY products.id ASC
   `;
 
-  if (products.length === 0) return;
+  await sendProductsToIndex(products, "send products to the index");
+}
 
-  await algoliaRequest(
-    `https://${appId}.algolia.net/1/indexes/${encodeURIComponent(indexName)}/batch`,
-    writeApiKey,
-    {
-      requests: products.map((product) => ({
-        action: "updateObject",
-        body: { ...product, objectID: product.id },
-      })),
-    },
-    "send products to the index",
-  );
+export async function sendActiveProductsToAlgolia(): Promise<number> {
+  getAlgoliaConfig();
+  const products = await sql<SearchProduct[]>`
+    SELECT
+      products.id,
+      products.name,
+      products.description,
+      products.price::text AS price,
+      products.image_url,
+      products.stock,
+      categories.name AS category_name,
+      products.is_active
+    FROM public.products
+    JOIN public.categories ON public.categories.id = products.category_id
+    WHERE products.is_active = TRUE
+    ORDER BY products.id ASC
+  `;
+
+  await sendProductsToIndex(products, "send active products to the index");
+
+  return products.length;
 }
 
 export async function updateProductStockInAlgolia(
