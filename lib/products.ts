@@ -11,11 +11,11 @@ export type Product = {
   description: string;
   price: string;
   image_url: string;
+  stock: number;
 };
 
 export type ProductDetails = Product & {
   category_name: string;
-  stock: number;
 };
 
 export async function getCategories(): Promise<Category[]> {
@@ -53,7 +53,7 @@ export async function getProductById(id: string): Promise<ProductDetails | null>
 export async function getProducts(categoryName?: string): Promise<Product[]> {
   if (categoryName) {
     return sql<Product[]>`
-      SELECT products.id, products.name, products.description, products.price, products.image_url
+      SELECT products.id, products.name, products.description, products.price::text AS price, products.image_url, products.stock
       FROM public.products
       JOIN public.categories ON public.categories.id = products.category_id
       WHERE products.is_active = TRUE
@@ -63,7 +63,7 @@ export async function getProducts(categoryName?: string): Promise<Product[]> {
   }
 
   return sql<Product[]>`
-    SELECT products.id, products.name, products.description, products.price, products.image_url
+    SELECT products.id, products.name, products.description, products.price::text AS price, products.image_url, products.stock
     FROM public.products
     WHERE products.is_active = TRUE
     ORDER BY products.id ASC
