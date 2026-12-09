@@ -249,6 +249,27 @@ after a successful payment.
 Do not change shared database structures without documenting
 the change in docs/ER.md and coordinating with the group.
 
+## Stage 2 – Products / Algolia
+
+Chariklia is responsible for the Products and Algolia integration.
+
+Relevant tickets:
+- PRODUCTS-06
+- PRODUCTS-07
+- PRODUCTS-08
+- PRODUCTS-09
+- PRODUCTS-10
+- PRODUCTS-11
+
+Work only on the requested ticket.
+
+Keep Algolia search and write keys server-side.
+
+The Stripe webhook flow must update Algolia stock after a successful payment.
+Coordinate the shared integration interface with the Orders group member.
+
+Do not implement Stripe payment or webhook behavior inside the Algolia adapter.
+
 **The goal is to build a working, secure and maintainable e-commerce application while keeping the code understandable for all three group members.**
 
 <!-- BEGIN:nextjs-agent-rules -->

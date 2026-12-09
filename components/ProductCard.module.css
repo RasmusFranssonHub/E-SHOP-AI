@@ -1,11 +1,15 @@
 .card {
-  display: block;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
   color: #1a1a1a;
   font-family: var(--font-inter);
 }
 
 .productLink {
-  display: block;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   color: inherit;
   text-decoration: none;
 }

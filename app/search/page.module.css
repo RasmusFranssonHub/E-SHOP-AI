@@ -10,14 +10,16 @@
   margin-bottom: 2.5rem;
 }
 
-.searchForm + :global(div[class]) {
-  max-width: none;
+.searchGrid {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: flex-start;
-  margin-left: 0;
+  gap: 1.25rem;
+  width: 100%;
 }
 
-.searchForm + :global(div[class]) > :global(a) {
-  flex-basis: calc((100% - 2.5rem) / 3);
+.searchGrid > :global(article) {
+  flex: 0 0 calc((100% - 2.5rem) / 3);
 }
 
 .searchLabel {
@@ -97,7 +99,11 @@
 }
 
 @media (max-width: 700px) {
-  .searchForm + :global(div[class]) > :global(a) {
+  .searchGrid {
+    gap: 0.75rem;
+  }
+
+  .searchGrid > :global(article) {
     flex-basis: calc((100% - 1.5rem) / 3);
   }
 }

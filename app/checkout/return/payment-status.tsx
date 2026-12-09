@@ -27,26 +27,15 @@ export default function PaymentStatus({ orderId, status, items }: {
   }, [orderId, status, router]);
 
   if (status === "paid") {
-    return (
-      <>
-        <h2 className={styles.statusTitle}>Payment confirmed</h2>
-        <p className={styles.message}>Order number: {orderId}</p>
-      </>
-    );
+    return <p className={styles.orderNumber}>Order number: {orderId}</p>;
   }
   if (status === "cancelled") {
-    return (
-      <>
-        <h2 className={styles.statusTitle}>Order canceled</h2>
-        <p className={styles.message}>Your cart is still saved.</p>
-      </>
-    );
+    return <p className={styles.message}>Your cart is still saved.</p>;
   }
   return (
     <>
-      <h2 className={styles.statusTitle}>We are waiting for payment confirmation</h2>
       <p className={styles.message}>
-        Check the status again if confirmation is delayed.
+        We are waiting for payment confirmation. Check again if confirmation is delayed.
       </p>
       <button
         className={styles.button}
