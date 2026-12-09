@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getOwnedStripeOrder, getPaidStripeOrderItems } from "../../../lib/orders";
 import { getVerifiedUser } from "../../../lib/profile";
 import { reconcileExpiredCustomerOrders } from "../../../lib/stripe";
-import styles from "../../cart/orders.module.css";
+import styles from "./page.module.css";
 import PaymentStatus from "./payment-status";
 
 export default async function CheckoutReturnPage({ searchParams }: {
@@ -23,11 +23,15 @@ export default async function CheckoutReturnPage({ searchParams }: {
   return (
     <main className={styles.page}>
       <section className={styles.content}>
-        <h1>BETALNINGSSTATUS</h1>
+        <h1 className={styles.title}>Payment status</h1>
         <PaymentStatus orderId={order.id} status={order.status} items={items} />
         <div className={styles.footer}>
-          <Link href="/profile/orders">Visa orderhistorik</Link>
-          <Link href="/cart">Till varukorgen</Link>
+          <Link className={styles.button} href="/profile/orders">
+            View order history
+          </Link>
+          <Link className={`${styles.button} ${styles.secondaryButton}`} href="/cart">
+            Return to cart
+          </Link>
         </div>
       </section>
     </main>

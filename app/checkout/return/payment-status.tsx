@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { applyPaidCheckout } from "../../cart/cart-store";
+import styles from "./page.module.css";
 
 export default function PaymentStatus({ orderId, status, items }: {
   orderId: string;
@@ -26,16 +27,34 @@ export default function PaymentStatus({ orderId, status, items }: {
   }, [orderId, status, router]);
 
   if (status === "paid") {
-    return <><h2>Betalningen är bekräftad</h2><p>Ordernummer: {orderId}</p></>;
+    return (
+      <>
+        <h2 className={styles.statusTitle}>Payment confirmed</h2>
+        <p className={styles.message}>Order number: {orderId}</p>
+      </>
+    );
   }
   if (status === "cancelled") {
-    return <><h2>Beställningen avbröts</h2><p>Din varukorg finns kvar.</p></>;
+    return (
+      <>
+        <h2 className={styles.statusTitle}>Order canceled</h2>
+        <p className={styles.message}>Your cart is still saved.</p>
+      </>
+    );
   }
   return (
     <>
-      <h2>Vi väntar på betalningsbekräftelse</h2>
-      <p>Kontrollera statusen igen om bekräftelsen dröjer.</p>
-      <button type="button" onClick={() => router.refresh()}>Uppdatera status</button>
+      <h2 className={styles.statusTitle}>We are waiting for payment confirmation</h2>
+      <p className={styles.message}>
+        Check the status again if confirmation is delayed.
+      </p>
+      <button
+        className={styles.button}
+        type="button"
+        onClick={() => router.refresh()}
+      >
+        Refresh status
+      </button>
     </>
   );
 }

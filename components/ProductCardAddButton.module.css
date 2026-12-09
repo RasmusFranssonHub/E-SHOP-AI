@@ -1,0 +1,32 @@
+.container {
+  margin-top: 0.75rem;
+}
+
+.button {
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  background: #49382f;
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #6a5144;
+}
+
+.button:focus-visible {
+  outline: 2px solid #b87955;
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.message {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}
