@@ -165,6 +165,20 @@ Requirements:
 - The Stripe webhook is the authoritative source of payment status.
 - Refunds are handled manually through the Stripe Dashboard.
 
+### 5.10 Product Search (Algolia)
+
+Customers can search active products on the `/search` page. Search results show
+three products per page and provide pagination.
+
+Requirements:
+
+- Product search must use Algolia.
+- The `npm run algolia:sync` script must send all active products from the
+  database to the configured Algolia index.
+- After a successful payment, the Stripe webhook flow must update the affected
+  product stock in Algolia.
+- Algolia keys must remain server-side.
+
 
 ## 6. Main User Flows
 
@@ -275,9 +289,9 @@ Left: SHOP
 
 Center: SOLÉ Studio logo
 
-Right: ACCOUNT and CART
+Right: Search icon, ACCOUNT and CART
 
-No secondary navigation menu or search functionality is required.
+The header includes a SEARCH link to `/search`; no secondary navigation menu is required.
 
 ### Design Principles
 
