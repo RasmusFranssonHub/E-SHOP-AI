@@ -7,7 +7,7 @@
   min-height: 100vh;
   place-items: center;
   margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
+  padding: clamp(2rem, 7vh, 4.5rem) 1.5rem 4rem;
   color: #1a1a1a;
   font-family: var(--font-inter), Arial, sans-serif;
 }
@@ -24,26 +24,54 @@
 .content {
   width: 100%;
   max-width: 48rem;
+  padding: clamp(2rem, 5vw, 3.5rem);
+  background: #f7f3eb;
   text-align: center;
 }
 
-.title,
-.statusTitle {
+.title {
   color: #49382f;
   font-family: var(--font-cormorant), Georgia, serif;
   font-weight: 500;
 }
 
 .title {
-  margin: 0 0 1.25rem;
-  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  margin: 0 0 1rem;
+  font-size: clamp(1.25rem, 4.5vw, 3.5rem);
   line-height: 1;
+  white-space: nowrap;
 }
 
-.statusTitle {
+.confirmationIcon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  margin: 0 auto 1rem;
+  border: 1px solid #b87955;
+  border-radius: 50%;
+  color: #49382f;
+}
+
+.eyebrow {
   margin: 0 0 0.75rem;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.1;
+  color: #766c65;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+.emailConfirmation {
+  margin: 0 0 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.orderNumber {
+  margin: 0 0 1.5rem;
+  color: #766c65;
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .message {
@@ -97,6 +125,10 @@
 @media (max-width: 700px) {
   .page {
     padding: 1.25rem 0.75rem 3rem;
+  }
+
+  .content {
+    padding: 2rem 1.25rem;
   }
 
   .footer {

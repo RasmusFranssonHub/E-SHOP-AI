@@ -68,7 +68,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           <p className={catalogStyles.empty}>No products found</p>
         ) : (
           <>
-            <div className={catalogStyles.grid}>
+            <div className={styles.searchGrid}>
               {results.hits.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

@@ -17,7 +17,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <Link
         className={styles.productLink}
         href={`/products/${product.id}`}
-        aria-label={`Visa ${product.name}`}
+        aria-label={`View ${product.name}`}
       >
         <div className={styles.imageWrapper}>
           <Image
