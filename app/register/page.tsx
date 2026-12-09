@@ -134,6 +134,7 @@ export default function RegisterPage() {
         <p className="auth-footer">
           <span>Already have an account?</span>
           <Link href="/login">Log in</Link>
+          <Link href="/forgot-password">Återställ lösenordet</Link>
         </p>
       </main>
     </div>

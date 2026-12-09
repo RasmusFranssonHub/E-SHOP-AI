@@ -119,6 +119,7 @@ Customers must be able to:
 
 - Register using an email address and password.
 - Log in using an email address and password.
+- Request a password reset email and set a new password after opening the recovery link.
 - Log out.
 
 Supabase Auth handles authentication.

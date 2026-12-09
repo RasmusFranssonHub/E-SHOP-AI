@@ -101,6 +101,8 @@ export default function LoginPage() {
           )}
         </form>
 
+        <p className="auth-footer"><Link href="/forgot-password">Glömt lösenord?</Link></p>
+
         <p className="auth-footer">
           <span>Don&apos;t have an account?</span>
           <Link href="/register">Register here!</Link>
