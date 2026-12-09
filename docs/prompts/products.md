@@ -111,6 +111,10 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 
 **Follow-up:** Made "Invalid page" plain text, like "No products found".
 
+## PRODUCTS-10 – Stock to Algolia after payment
+
+No prompt. Rasmus connected my updateProductStockInAlgolia() in lib/paid-order-integrations.ts. I tested it: stock in Algolia matched Supabase after a test payment.
+
 ## PRODUCTS-11 – Algolia setup docs
 
 **Prompt:** Add an Algolia section to README.md and the Algolia variable names to .env.example (no real keys). Explain how to set up Algolia and run npm run algolia:sync.
@@ -133,3 +137,8 @@ No prompt. Created the Supabase project by hand and put the keys in `.env.local`
 **Prompt:** Add a SEARCH link to /search in components/AuthHeader.tsx, next to SHOP. Same style as the other links.
 
 **Result:** The search page can be reached from the header. Mohammed approved the change to his file.
+
+## Extra – Layout and checkout page
+
+**Prompts (summary):** Aligned search and homepage layout, moved search to an icon in the header, added quick "Add to cart" on product cards, and styled the checkout confirmation page.
+**Follow-up:** ⚠️ The search page became too narrow, and the agent missed the header. Fixed with follow-ups.
